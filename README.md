@@ -8,6 +8,16 @@ In the first sample the failure gap falls from **+6.15 percentage points to +0.0
 
 ![CanaryScope reviewing 6,000 simulated checkouts and showing the result of an approved sandbox rollback](docs/dashboard.png)
 
+## Public demo on Render
+
+[Deploy to Render](https://render.com/deploy?repo=https://github.com/SubhadeepBhadra/CanaryScope) uses the included free web service definition. No database, credit-based model or API key is needed.
+
+The hosted app runs the graph on demand for all eight synthetic scenarios. Each browser session gets separate temporary SQLite files. The public API rejects CSV imports and hosted model requests. Select **C**, keep seed **42** and click **Run investigation**. Approve the simulation to see what happens to the 6,000 orders.
+
+The public demo keeps up to 48 browser sessions and allows 30 runs per session. It discards inactive sessions after an hour on the next request. History can also disappear on restart or eviction. Export a run to keep it. A free instance may take time to wake up after inactivity.
+
+Render supplies the HTTPS hostname automatically. For another HTTPS host, set `CANARY_PUBLIC_HOST` to its exact hostname and run one worker. The readiness endpoint is `/healthz`.
+
 ## Run locally
 
 Use Python 3.12. On Windows, extract the project and double-click **run.bat**. The launcher creates a virtual environment, installs dependencies and starts the server. You can also run these commands in PowerShell from the project directory.
@@ -121,6 +131,6 @@ docker run --rm -p 127.0.0.1:8000:8000 -v canary-data:/data canaryscope
 
 ## Operating boundaries
 
-This is a single-user lab. Keep one server worker and bind to loopback. There is no user authentication. Use synthetic or de-identified data only. The app retains imports, decisions and graph checkpoints under `data/` or `CANARY_DATA`. These local stores are unencrypted. Keep the same version of the simulator when resuming a run because seeded windows are reconstructed from code. Use a new data directory after changing the simulator.
+Without a public hostname, the app runs as a single-user lab. Keep this local mode on one worker and bind to loopback. There is no user authentication. Use synthetic or de-identified data only. The app retains imports, decisions and graph checkpoints under `data/` or `CANARY_DATA`. These local stores are unencrypted. Keep the same version of the simulator when resuming a run because seeded windows are reconstructed from code. Use a new data directory after changing the simulator.
 
 The benchmark measures behavior on a controlled simulator. Its rates and thresholds are illustrative. [Evaluation notes](docs/evaluation.md) document the remaining false holds, a cost-sensitive planning failure and how to reproduce both.

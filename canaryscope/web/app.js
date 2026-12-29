@@ -184,7 +184,7 @@ function receipt(r) {
     return "<p>Review declined. No ticket was created and traffic was unchanged.</p>";
   const sim = r.simulation;
   return (
-    `<p>Local ticket ${esc(r.ticket.id)} created.</p>` +
+    `<p>${config.demo ? "Sandbox" : "Local"} ticket ${esc(r.ticket.id)} created.</p>` +
     (sim
       ? `<p>Rerouting the same ${num(sim.orders)} orders to stable changed simulated failures from <b>${num(sim.before)} to ${num(sim.after)}</b>. No live traffic changed.</p>`
       : "")
@@ -198,7 +198,7 @@ function verdict(run) {
     if (archive)
       control = `<details><summary>View recorded approval</summary>${receipt(run.receipt)}</details>`;
     else if (run.status === "pending")
-      control = `<div class="actions"><button class="primary" id="approve">Approve locally</button><button class="secondary" id="reject">Reject</button></div>`;
+      control = `<div class="actions"><button class="primary" id="approve">${config.demo ? "Approve simulation" : "Approve locally"}</button><button class="secondary" id="reject">Reject</button></div>`;
     else control = receipt(run.receipt);
     action = `<div class="proposal"><div class="micro">${archive ? "Recorded proposal" : run.status === "pending" ? "Proposed action" : "Reviewed action"}</div><h3>${esc(f.action)}</h3>${control}</div>`;
   }
@@ -219,7 +219,7 @@ function render(run) {
   $("events").hidden = !!archive;
   $("events").href = "/api/runs/" + run.run_id + "/events";
   $("foot").textContent =
-    (archive ? "Read-only playback" : "Single-user lab") +
+    (archive ? "Read-only playback" : config.demo ? "Temporary session" : "Single-user lab") +
     " · " +
     (run.sample === "CSV" ? "imported events" : "synthetic traffic");
   for (const choice of ["approve", "reject"]) {
@@ -304,7 +304,17 @@ async function init() {
     $("run").textContent = "View recorded run →";
     return load(archive.runs.A);
   }
-  $("sample").add(new Option("Import CSV…", "CSV"));
+  if (config.demo) {
+    $("scope").textContent = "Live sandbox";
+    $("modebox").hidden = true;
+    $("helpLive").textContent = "This live demo runs the local planner on synthetic orders. Approvals and tickets are simulated. Only your browser session can see your runs. Export any results you want to keep.";
+    $("help").querySelector("h3:last-of-type").hidden = true;
+    $("help").querySelector("p:last-of-type").hidden = true;
+    $("previewNote").textContent = "Synthetic orders only · Temporary history";
+    $("previewNote").hidden = false;
+  } else {
+    $("sample").add(new Option("Import CSV…", "CSV"));
+  }
   $("llm").disabled = !config.groq;
   if (!config.groq) $("llm").textContent = "Groq · key required";
   const rows = await request("runs");

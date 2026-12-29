@@ -1,16 +1,17 @@
-"""Local, single-user HTTP interface."""
+"""Local lab and isolated, synthetic-only public demo."""
 
 import csv
 import os
 from pathlib import Path
 from typing import Literal
 
-from fastapi import FastAPI, HTTPException, Request, Response
+from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
+from .demo import DemoPool
 from .lab import CASES, as_csv
 from .service import Conflict, Service
 
@@ -32,25 +33,52 @@ class Decision(BaseModel):
 
 
 def create_app(directory=None):
-    app = FastAPI(title="CanaryScope", version="1.0.0")
-    service = Service(directory or os.getenv("CANARY_DATA", "data"))
+    host = os.getenv("RENDER_EXTERNAL_HOSTNAME") or os.getenv("CANARY_PUBLIC_HOST")
+    if os.getenv("RENDER") == "true" and not host:
+        raise RuntimeError("Render needs an external hostname for the public demo.")
+    app = FastAPI(
+        title="CanaryScope", version="1.1.0", openapi_url=None if host else "/openapi.json"
+    )
+    if host:
+        provide = DemoPool().request_service
+    else:
+        local = Service(directory or os.getenv("CANARY_DATA", "data"))
+
+        def provide():
+            return local
+
     app.add_middleware(
-        TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", "testserver"]
+        TrustedHostMiddleware,
+        allowed_hosts=[host.split(":")[0]] if host else ["localhost", "127.0.0.1", "testserver"],
     )
     app.mount("/assets", StaticFiles(directory=WEB), name="assets")
 
     @app.middleware("http")
-    async def local_posts(request: Request, call_next):
+    async def request_policy(request: Request, call_next):
         if request.method == "POST":
             origin = request.headers.get("origin")
-            if origin and origin != str(request.base_url).rstrip("/"):
+            # Compare with the configured external URL, even behind Render's TLS proxy.
+            expected = f"https://{host}" if host else str(request.base_url).rstrip("/")
+            if origin and origin != expected:
                 return JSONResponse({"detail": "Cross-origin writes disabled."}, status_code=403)
             if request.headers.get("content-type", "").split(";")[0] != "application/json":
                 return JSONResponse({"detail": "Send JSON."}, status_code=415)
             size = request.headers.get("content-length", "")
-            if not size.isdecimal() or len(size) > 8 or int(size) > 1_100_000:
+            if not size.isdecimal() or len(size) > 8 or int(size) > (2048 if host else 1_100_000):
                 return JSONResponse({"detail": "Body too large or missing size."}, status_code=413)
-        return await call_next(request)
+        response = await call_next(request)
+        if host:
+            response.headers["Cache-Control"] = "private, no-store"
+            response.headers["X-Content-Type-Options"] = "nosniff"
+            response.headers["Content-Security-Policy"] = (
+                "default-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; "
+                "base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
+            )
+        return response
+
+    @app.get("/healthz", include_in_schema=False)
+    def health():
+        return {"status": "ok"}
 
     @app.get("/", include_in_schema=False)
     def home():
@@ -60,15 +88,20 @@ def create_app(directory=None):
     def settings():
         return {
             "samples": {k: v.name for k, v in CASES.items()},
-            "groq": bool(os.environ.get("GROQ_API_KEY")),
+            "groq": not host and bool(os.environ.get("GROQ_API_KEY")),
+            "demo": bool(host),
         }
 
     @app.get("/api/runs")
-    def history():
+    def history(service: Service = Depends(provide)):
         return service.history()
 
     @app.post("/api/runs", status_code=201)
-    def start(body: Run):
+    def start(body: Run, service: Service = Depends(provide)):
+        if host and (body.mode != "local" or body.csv_text is not None):
+            raise HTTPException(
+                403, "The public demo supports only built-in scenarios and local planning."
+            )
         if body.sample not in CASES and body.csv_text is None:
             raise HTTPException(422, "Unknown sample.")
         if body.mode == "groq" and not os.environ.get("GROQ_API_KEY"):
@@ -79,14 +112,14 @@ def create_app(directory=None):
             raise HTTPException(422, str(exc)) from exc
 
     @app.get("/api/runs/{run_id}")
-    def read(run_id: str):
+    def read(run_id: str, service: Service = Depends(provide)):
         try:
             return service.get(run_id)
         except KeyError as exc:
             raise HTTPException(404, "Run not found.") from exc
 
     @app.post("/api/runs/{run_id}/decision")
-    def decide(run_id: str, body: Decision):
+    def decide(run_id: str, body: Decision, service: Service = Depends(provide)):
         try:
             return service.decide(run_id, body.choice)
         except KeyError as exc:
@@ -95,7 +128,7 @@ def create_app(directory=None):
             raise HTTPException(409, str(exc)) from exc
 
     @app.get("/api/runs/{run_id}/events")
-    def events(run_id: str):
+    def events(run_id: str, service: Service = Depends(provide)):
         try:
             return Response(
                 as_csv(service.window(run_id)),

@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: canaryscope
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /healthz
+    autoDeployTrigger: checksPass
