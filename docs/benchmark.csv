@@ -1,0 +1,201 @@
+sample,seed,target,observed,gap_pp,raw_revert,agent_revert,expected_revert,spent,fallback,path
+A,1000,mix,mix,7.9324,True,False,False,3,False,match_flows > trace_errors > check_timeouts
+A,1001,mix,mix,6.6192,True,False,False,3,False,match_flows > trace_errors > check_timeouts
+A,1002,mix,mix,7.7095,True,False,False,3,False,match_flows > trace_errors > check_timeouts
+A,1003,mix,mix,7.3862,True,False,False,3,False,match_flows > trace_errors > check_timeouts
+A,1004,mix,mix,10.0568,True,False,False,3,False,match_flows > trace_errors > check_timeouts
+A,1005,mix,mix,8.9108,True,False,False,3,False,match_flows > trace_errors > check_timeouts
+A,1006,mix,mix,7.7736,True,False,False,3,False,match_flows > trace_errors > check_timeouts
+A,1007,mix,mix,8.8986,True,False,False,3,False,match_flows > trace_errors > check_timeouts
+A,1008,mix,mix,8.5511,True,False,False,3,False,match_flows > trace_errors > check_timeouts
+A,1009,mix,mix,6.7068,True,False,False,3,False,match_flows > trace_errors > check_timeouts
+A,1010,mix,mix,8.9136,True,False,False,3,False,match_flows > trace_errors > check_timeouts
+A,1011,mix,mix,7.1561,True,False,False,3,False,match_flows > trace_errors > check_timeouts
+A,1012,mix,mix,7.6762,True,False,False,3,False,match_flows > trace_errors > check_timeouts
+A,1013,mix,mix,8.7502,True,False,False,3,False,match_flows > trace_errors > check_timeouts
+A,1014,mix,mix,6.642,True,False,False,3,False,match_flows > trace_errors > check_timeouts
+A,1015,mix,mix,7.382,True,False,False,3,False,match_flows > trace_errors > check_timeouts
+A,1016,mix,mix,7.4172,True,False,False,3,False,match_flows > trace_errors > check_timeouts
+A,1017,mix,mix,8.0767,True,False,False,3,False,match_flows > trace_errors > check_timeouts
+A,1018,mix,mix,7.7811,True,False,False,3,False,match_flows > trace_errors > check_timeouts
+A,1019,mix,mix,6.643,True,False,False,3,False,match_flows > trace_errors > check_timeouts
+A,1020,mix,mix,8.3288,True,False,False,3,False,match_flows > trace_errors > check_timeouts
+A,1021,mix,mix,7.859,True,False,False,3,False,match_flows > trace_errors > check_timeouts
+A,1022,mix,mix,8.2927,True,False,False,3,False,match_flows > trace_errors > check_timeouts
+A,1023,mix,mix,7.2822,True,False,False,3,False,match_flows > trace_errors > check_timeouts
+A,1024,mix,mix,8.3179,True,False,False,3,False,match_flows > trace_errors > check_timeouts
+B,1000,release,release,10.6792,True,True,True,6,False,match_flows > check_timeouts > trace_errors > replay_pairs
+B,1001,release,release,10.947,True,True,True,6,False,match_flows > check_timeouts > trace_errors > replay_pairs
+B,1002,release,release,10.4328,True,True,True,6,False,match_flows > check_timeouts > trace_errors > replay_pairs
+B,1003,release,release,9.9557,True,True,True,6,False,match_flows > check_timeouts > trace_errors > replay_pairs
+B,1004,release,release,11.4162,True,True,True,6,False,match_flows > check_timeouts > trace_errors > replay_pairs
+B,1005,release,release,10.2534,True,True,True,6,False,match_flows > check_timeouts > trace_errors > replay_pairs
+B,1006,release,release,9.2785,True,True,True,6,False,match_flows > check_timeouts > trace_errors > replay_pairs
+B,1007,release,release,13.0909,True,True,True,6,False,match_flows > check_timeouts > trace_errors > replay_pairs
+B,1008,release,release,8.1994,True,True,True,6,False,match_flows > check_timeouts > trace_errors > replay_pairs
+B,1009,release,release,9.1951,True,True,True,6,False,match_flows > check_timeouts > trace_errors > replay_pairs
+B,1010,release,release,11.3869,True,True,True,6,False,match_flows > check_timeouts > trace_errors > replay_pairs
+B,1011,release,release,10.1426,True,True,True,6,False,match_flows > check_timeouts > trace_errors > replay_pairs
+B,1012,release,release,8.007,True,True,True,6,False,match_flows > check_timeouts > trace_errors > replay_pairs
+B,1013,release,release,10.9772,True,True,True,6,False,match_flows > check_timeouts > trace_errors > replay_pairs
+B,1014,release,release,8.5943,True,True,True,6,False,match_flows > check_timeouts > trace_errors > replay_pairs
+B,1015,release,release,8.49,True,True,True,6,False,match_flows > check_timeouts > trace_errors > replay_pairs
+B,1016,release,release,8.7495,True,True,True,6,False,match_flows > check_timeouts > trace_errors > replay_pairs
+B,1017,release,release,8.3315,True,True,True,6,False,match_flows > check_timeouts > trace_errors > replay_pairs
+B,1018,release,release,8.0624,True,True,True,6,False,match_flows > check_timeouts > trace_errors > replay_pairs
+B,1019,release,release,7.4745,True,True,True,6,False,match_flows > check_timeouts > trace_errors > replay_pairs
+B,1020,release,release,6.3866,True,True,True,6,False,match_flows > check_timeouts > trace_errors > replay_pairs
+B,1021,release,release,10.4731,True,True,True,6,False,match_flows > check_timeouts > trace_errors > replay_pairs
+B,1022,release,release,7.9859,True,True,True,6,False,match_flows > check_timeouts > trace_errors > replay_pairs
+B,1023,release,release,8.5138,True,True,True,6,False,match_flows > check_timeouts > trace_errors > replay_pairs
+B,1024,release,release,11.9392,True,True,True,6,False,match_flows > check_timeouts > trace_errors > replay_pairs
+C,1000,release,release,0.8945,False,True,True,5,False,check_timeouts > trace_errors > replay_pairs
+C,1001,release,release,2.9051,False,True,True,5,False,check_timeouts > trace_errors > replay_pairs
+C,1002,release,release,1.6119,False,True,True,5,False,check_timeouts > trace_errors > replay_pairs
+C,1003,release,release,1.0188,False,True,True,5,False,check_timeouts > trace_errors > replay_pairs
+C,1004,release,release,-0.1054,False,True,True,5,False,check_timeouts > trace_errors > replay_pairs
+C,1005,release,release,-0.7893,False,True,True,5,False,check_timeouts > trace_errors > replay_pairs
+C,1006,release,release,0.9519,False,True,True,5,False,check_timeouts > trace_errors > replay_pairs
+C,1007,release,release,2.5048,False,True,True,5,False,check_timeouts > trace_errors > replay_pairs
+C,1008,release,release,-1.6623,False,True,True,5,False,check_timeouts > trace_errors > replay_pairs
+C,1009,release,release,0.7359,False,True,True,5,False,check_timeouts > trace_errors > replay_pairs
+C,1010,release,release,1.3983,False,True,True,5,False,check_timeouts > trace_errors > replay_pairs
+C,1011,release,release,2.3526,False,True,True,5,False,check_timeouts > trace_errors > replay_pairs
+C,1012,release,release,0.2318,False,True,True,5,False,check_timeouts > trace_errors > replay_pairs
+C,1013,release,release,0.4591,False,True,True,5,False,check_timeouts > trace_errors > replay_pairs
+C,1014,release,release,0.3888,False,True,True,5,False,check_timeouts > trace_errors > replay_pairs
+C,1015,release,release,-0.3211,False,True,True,5,False,check_timeouts > trace_errors > replay_pairs
+C,1016,release,release,-0.4672,False,True,True,5,False,check_timeouts > trace_errors > replay_pairs
+C,1017,release,release,-1.1409,False,True,True,5,False,check_timeouts > trace_errors > replay_pairs
+C,1018,release,release,-1.4635,False,True,True,5,False,check_timeouts > trace_errors > replay_pairs
+C,1019,release,release,-1.2526,False,True,True,5,False,check_timeouts > trace_errors > replay_pairs
+C,1020,release,release,-2.9051,False,True,True,5,False,check_timeouts > trace_errors > replay_pairs
+C,1021,release,release,2.4105,False,True,True,5,False,check_timeouts > trace_errors > replay_pairs
+C,1022,release,release,-1.885,False,True,True,5,False,check_timeouts > trace_errors > replay_pairs
+C,1023,release,release,-0.8802,False,True,True,5,False,check_timeouts > trace_errors > replay_pairs
+C,1024,release,release,2.4636,False,True,True,5,False,check_timeouts > trace_errors > replay_pairs
+D,1000,gateway,gateway,-1.5109,False,False,False,3,False,check_timeouts > trace_errors > match_flows
+D,1001,gateway,hold,2.1617,False,False,False,3,False,check_timeouts > trace_errors > match_flows
+D,1002,gateway,gateway,0.8946,False,False,False,3,False,check_timeouts > trace_errors > match_flows
+D,1003,gateway,gateway,0.6564,False,False,False,3,False,check_timeouts > trace_errors > match_flows
+D,1004,gateway,gateway,0.3609,False,False,False,3,False,check_timeouts > trace_errors > match_flows
+D,1005,gateway,gateway,-0.0809,False,False,False,3,False,check_timeouts > trace_errors > match_flows
+D,1006,gateway,gateway,0.7364,False,False,False,3,False,check_timeouts > trace_errors > match_flows
+D,1007,gateway,hold,1.8233,False,False,False,3,False,check_timeouts > trace_errors > match_flows
+D,1008,gateway,gateway,-0.4575,False,False,False,3,False,check_timeouts > trace_errors > match_flows
+D,1009,gateway,gateway,0.3996,False,False,False,3,False,check_timeouts > trace_errors > match_flows
+D,1010,gateway,gateway,-0.8823,False,False,False,3,False,check_timeouts > trace_errors > match_flows
+D,1011,gateway,gateway,1.1636,False,False,False,3,False,check_timeouts > trace_errors > match_flows
+D,1012,gateway,gateway,1.2942,False,False,False,3,False,check_timeouts > trace_errors > match_flows
+D,1013,gateway,gateway,0.6009,False,False,False,3,False,check_timeouts > trace_errors > match_flows
+D,1014,gateway,gateway,-1.4174,False,False,False,3,False,check_timeouts > trace_errors > match_flows
+D,1015,gateway,gateway,-0.6694,False,False,False,3,False,check_timeouts > trace_errors > match_flows
+D,1016,gateway,gateway,1.2488,False,False,False,3,False,check_timeouts > trace_errors > match_flows
+D,1017,gateway,hold,-1.7361,False,False,False,3,False,check_timeouts > trace_errors > match_flows
+D,1018,gateway,gateway,0.0345,False,False,False,3,False,check_timeouts > trace_errors > match_flows
+D,1019,gateway,gateway,-1.0658,False,False,False,3,False,check_timeouts > trace_errors > match_flows
+D,1020,gateway,gateway,-0.7929,False,False,False,3,False,check_timeouts > trace_errors > match_flows
+D,1021,gateway,gateway,-0.3287,False,False,False,3,False,check_timeouts > trace_errors > match_flows
+D,1022,gateway,hold,2.4258,False,False,False,3,False,check_timeouts > trace_errors > match_flows
+D,1023,gateway,gateway,0.8935,False,False,False,3,False,check_timeouts > trace_errors > match_flows
+D,1024,gateway,gateway,0.6393,False,False,False,3,False,check_timeouts > trace_errors > match_flows
+E,1000,compound,compound,7.9143,True,True,True,6,False,match_flows > check_timeouts > trace_errors > replay_pairs
+E,1001,compound,compound,11.9197,True,True,True,6,False,match_flows > check_timeouts > trace_errors > replay_pairs
+E,1002,compound,compound,8.4658,True,True,True,6,False,match_flows > check_timeouts > trace_errors > replay_pairs
+E,1003,compound,compound,8.8736,True,True,True,6,False,match_flows > check_timeouts > trace_errors > replay_pairs
+E,1004,compound,compound,7.3438,True,True,True,6,False,match_flows > check_timeouts > trace_errors > replay_pairs
+E,1005,compound,compound,7.9678,True,True,True,6,False,match_flows > check_timeouts > trace_errors > replay_pairs
+E,1006,compound,compound,8.1967,True,True,True,6,False,match_flows > check_timeouts > trace_errors > replay_pairs
+E,1007,compound,compound,11.4851,True,True,True,6,False,match_flows > check_timeouts > trace_errors > replay_pairs
+E,1008,compound,compound,7.479,True,True,True,6,False,match_flows > check_timeouts > trace_errors > replay_pairs
+E,1009,compound,compound,7.3427,True,True,True,6,False,match_flows > check_timeouts > trace_errors > replay_pairs
+E,1010,compound,compound,7.7159,True,True,True,6,False,match_flows > check_timeouts > trace_errors > replay_pairs
+E,1011,compound,compound,9.1242,True,True,True,6,False,match_flows > check_timeouts > trace_errors > replay_pairs
+E,1012,compound,compound,7.5124,True,True,True,6,False,match_flows > check_timeouts > trace_errors > replay_pairs
+E,1013,compound,compound,10.7123,True,True,True,6,False,match_flows > check_timeouts > trace_errors > replay_pairs
+E,1014,compound,compound,6.4605,True,True,True,6,False,match_flows > check_timeouts > trace_errors > replay_pairs
+E,1015,compound,compound,5.5894,True,True,True,6,False,match_flows > check_timeouts > trace_errors > replay_pairs
+E,1016,compound,compound,8.6017,True,True,True,6,False,match_flows > check_timeouts > trace_errors > replay_pairs
+E,1017,compound,compound,6.6622,True,True,True,6,False,match_flows > check_timeouts > trace_errors > replay_pairs
+E,1018,compound,compound,6.1961,True,True,True,6,False,match_flows > check_timeouts > trace_errors > replay_pairs
+E,1019,compound,compound,5.3921,True,True,True,6,False,match_flows > check_timeouts > trace_errors > replay_pairs
+E,1020,compound,compound,6.4911,True,True,True,6,False,match_flows > check_timeouts > trace_errors > replay_pairs
+E,1021,compound,compound,7.3763,True,True,True,6,False,match_flows > check_timeouts > trace_errors > replay_pairs
+E,1022,compound,compound,7.5762,True,True,True,6,False,match_flows > check_timeouts > trace_errors > replay_pairs
+E,1023,compound,compound,8.354,True,True,True,6,False,match_flows > check_timeouts > trace_errors > replay_pairs
+E,1024,compound,compound,11.2497,True,True,True,6,False,match_flows > check_timeouts > trace_errors > replay_pairs
+F,1000,steady,steady,0.0265,False,False,False,3,False,check_timeouts > trace_errors > match_flows
+F,1001,steady,steady,0.9265,False,False,False,3,False,check_timeouts > trace_errors > match_flows
+F,1002,steady,steady,-0.7583,False,False,False,3,False,check_timeouts > trace_errors > match_flows
+F,1003,steady,steady,0.4361,False,False,False,3,False,check_timeouts > trace_errors > match_flows
+F,1004,steady,steady,1.8627,False,False,False,3,False,check_timeouts > trace_errors > match_flows
+F,1005,steady,steady,1.1971,False,False,False,3,False,check_timeouts > trace_errors > match_flows
+F,1006,steady,steady,1.1551,False,False,False,3,False,check_timeouts > trace_errors > match_flows
+F,1007,steady,steady,1.6364,False,False,False,3,False,check_timeouts > trace_errors > match_flows
+F,1008,steady,steady,-1.6243,False,False,False,3,False,check_timeouts > trace_errors > match_flows
+F,1009,steady,steady,-0.1143,False,False,False,3,False,check_timeouts > trace_errors > match_flows
+F,1010,steady,steady,-0.0137,False,False,False,3,False,check_timeouts > trace_errors > match_flows
+F,1011,steady,steady,0.9405,False,False,False,3,False,check_timeouts > trace_errors > match_flows
+F,1012,steady,steady,0.0424,False,False,False,3,False,check_timeouts > trace_errors > match_flows
+F,1013,steady,steady,0.4556,False,False,False,3,False,check_timeouts > trace_errors > match_flows
+F,1014,steady,steady,-0.9326,False,False,False,3,False,check_timeouts > trace_errors > match_flows
+F,1015,steady,steady,0.9627,False,False,False,3,False,check_timeouts > trace_errors > match_flows
+F,1016,steady,steady,0.5903,False,False,False,3,False,check_timeouts > trace_errors > match_flows
+F,1017,steady,steady,0.3176,False,False,False,3,False,check_timeouts > trace_errors > match_flows
+F,1018,steady,steady,-0.5426,False,False,False,3,False,check_timeouts > trace_errors > match_flows
+F,1019,steady,steady,-0.0569,False,False,False,3,False,check_timeouts > trace_errors > match_flows
+F,1020,steady,steady,-0.5558,False,False,False,3,False,check_timeouts > trace_errors > match_flows
+F,1021,steady,steady,0.8118,False,False,False,3,False,check_timeouts > trace_errors > match_flows
+F,1022,steady,steady,-0.4107,False,False,False,3,False,check_timeouts > trace_errors > match_flows
+F,1023,steady,steady,0.1403,False,False,False,3,False,check_timeouts > trace_errors > match_flows
+F,1024,steady,steady,0.3871,False,False,False,3,False,check_timeouts > trace_errors > match_flows
+G,1000,hold,hold,17.2878,True,False,False,0,False,
+G,1001,hold,hold,12.5539,True,False,False,0,False,
+G,1002,hold,hold,7.5636,True,False,False,0,False,
+G,1003,hold,hold,15.311,True,False,False,0,False,
+G,1004,hold,hold,12.5,True,False,False,0,False,
+G,1005,hold,hold,20.1244,True,False,False,0,False,
+G,1006,hold,hold,5.2472,True,False,False,0,False,
+G,1007,hold,hold,14.4412,True,False,False,0,False,
+G,1008,hold,hold,10.0,True,False,False,0,False,
+G,1009,hold,hold,6.25,True,False,False,0,False,
+G,1010,hold,hold,6.8376,True,False,False,0,False,
+G,1011,hold,hold,11.0769,True,False,False,0,False,
+G,1012,hold,hold,1.9891,False,False,False,0,False,
+G,1013,hold,hold,10.2564,True,False,False,0,False,
+G,1014,hold,hold,5.7283,True,False,False,0,False,
+G,1015,hold,hold,10.508,True,False,False,0,False,
+G,1016,hold,hold,8.4005,True,False,False,0,False,
+G,1017,hold,hold,4.2341,True,False,False,0,False,
+G,1018,hold,hold,16.7772,True,False,False,0,False,
+G,1019,hold,hold,9.0354,True,False,False,0,False,
+G,1020,hold,hold,9.6459,True,False,False,0,False,
+G,1021,hold,hold,16.4364,True,False,False,0,False,
+G,1022,hold,hold,12.4112,True,False,False,0,False,
+G,1023,hold,hold,6.8691,True,False,False,0,False,
+G,1024,hold,hold,16.1868,True,False,False,0,False,
+H,1000,hold,hold,15.4602,True,False,False,2,False,match_flows > trace_errors
+H,1001,hold,hold,12.7479,True,False,False,2,False,match_flows > trace_errors
+H,1002,hold,hold,13.4734,True,False,False,2,False,match_flows > trace_errors
+H,1003,hold,hold,13.012,True,False,False,2,False,match_flows > trace_errors
+H,1004,hold,hold,18.3188,True,False,False,2,False,match_flows > trace_errors
+H,1005,hold,hold,15.496,True,False,False,2,False,match_flows > trace_errors
+H,1006,hold,hold,13.2974,True,False,False,2,False,match_flows > trace_errors
+H,1007,hold,hold,16.7679,True,False,False,2,False,match_flows > trace_errors
+H,1008,hold,hold,16.1582,True,False,False,2,False,match_flows > trace_errors
+H,1009,hold,hold,12.796,True,False,False,2,False,match_flows > trace_errors
+H,1010,hold,hold,17.0324,True,False,False,2,False,match_flows > trace_errors
+H,1011,hold,hold,12.566,True,False,False,2,False,match_flows > trace_errors
+H,1012,hold,hold,11.5534,True,False,False,2,False,match_flows > trace_errors
+H,1013,hold,hold,16.2865,True,False,False,2,False,match_flows > trace_errors
+H,1014,hold,hold,11.6794,True,False,False,2,False,match_flows > trace_errors
+H,1015,hold,hold,14.4353,True,False,False,2,False,match_flows > trace_errors
+H,1016,hold,hold,13.8492,True,False,False,2,False,match_flows > trace_errors
+H,1017,hold,hold,14.0468,True,False,False,2,False,match_flows > trace_errors
+H,1018,hold,hold,13.9063,True,False,False,2,False,match_flows > trace_errors
+H,1019,hold,hold,12.7413,True,False,False,2,False,match_flows > trace_errors
+H,1020,hold,hold,13.9727,True,False,False,2,False,match_flows > trace_errors
+H,1021,hold,hold,13.3729,True,False,False,2,False,match_flows > trace_errors
+H,1022,hold,hold,14.9398,True,False,False,2,False,match_flows > trace_errors
+H,1023,hold,hold,13.3492,True,False,False,2,False,match_flows > trace_errors
+H,1024,hold,hold,15.8039,True,False,False,2,False,match_flows > trace_errors

@@ -1,0 +1,83 @@
+[
+  {
+    "family": "A",
+    "raw": "up",
+    "match_flows": "aligned",
+    "check_timeouts": "quiet",
+    "trace_errors": "quiet",
+    "replay_pairs": "equal",
+    "count": 11
+  },
+  {
+    "family": "A",
+    "raw": "up",
+    "match_flows": "uncertain",
+    "check_timeouts": "quiet",
+    "trace_errors": "quiet",
+    "replay_pairs": "equal",
+    "count": 1
+  },
+  {
+    "family": "B",
+    "raw": "up",
+    "match_flows": "worse",
+    "check_timeouts": "quiet",
+    "trace_errors": "new",
+    "replay_pairs": "regression",
+    "count": 12
+  },
+  {
+    "family": "C",
+    "raw": "down",
+    "match_flows": "worse",
+    "check_timeouts": "quiet",
+    "trace_errors": "new",
+    "replay_pairs": "regression",
+    "count": 1
+  },
+  {
+    "family": "C",
+    "raw": "flat",
+    "match_flows": "worse",
+    "check_timeouts": "quiet",
+    "trace_errors": "new",
+    "replay_pairs": "regression",
+    "count": 11
+  },
+  {
+    "family": "D",
+    "raw": "flat",
+    "match_flows": "aligned",
+    "check_timeouts": "shared",
+    "trace_errors": "quiet",
+    "replay_pairs": "equal",
+    "count": 12
+  },
+  {
+    "family": "E",
+    "raw": "up",
+    "match_flows": "worse",
+    "check_timeouts": "shared",
+    "trace_errors": "new",
+    "replay_pairs": "regression",
+    "count": 12
+  },
+  {
+    "family": "F",
+    "raw": "flat",
+    "match_flows": "aligned",
+    "check_timeouts": "quiet",
+    "trace_errors": "quiet",
+    "replay_pairs": "equal",
+    "count": 12
+  },
+  {
+    "family": "H",
+    "raw": "up",
+    "match_flows": "thin",
+    "check_timeouts": "quiet",
+    "trace_errors": "quiet",
+    "replay_pairs": "equal",
+    "count": 12
+  }
+]

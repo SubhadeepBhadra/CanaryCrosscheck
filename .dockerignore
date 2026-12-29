@@ -1,0 +1,5 @@
+*
+!canaryscope/
+!canaryscope/**
+!requirements.txt
+**/__pycache__

@@ -1,0 +1,201 @@
+sample,seed,target,observed,gap_pp,raw_revert,agent_revert,expected_revert,spent,fallback,path
+A,2000,mix,mix,8.2194,True,False,False,3,False,trace_errors > match_flows > check_timeouts
+A,2001,mix,mix,7.4205,True,False,False,3,False,trace_errors > match_flows > check_timeouts
+A,2002,mix,mix,6.8808,True,False,False,3,False,trace_errors > match_flows > check_timeouts
+A,2003,mix,mix,7.6698,True,False,False,3,False,trace_errors > match_flows > check_timeouts
+A,2004,mix,mix,7.1263,True,False,False,3,False,trace_errors > match_flows > check_timeouts
+A,2005,mix,mix,5.534,True,False,False,3,False,trace_errors > match_flows > check_timeouts
+A,2006,mix,mix,5.8479,True,False,False,3,False,trace_errors > match_flows > check_timeouts
+A,2007,mix,mix,8.2742,True,False,False,3,False,trace_errors > match_flows > check_timeouts
+A,2008,mix,mix,8.3163,True,False,False,3,False,trace_errors > match_flows > check_timeouts
+A,2009,mix,mix,8.8051,True,False,False,3,False,trace_errors > match_flows > check_timeouts
+A,2010,mix,mix,7.1817,True,False,False,3,False,trace_errors > match_flows > check_timeouts
+A,2011,mix,mix,8.4435,True,False,False,3,False,trace_errors > match_flows > check_timeouts
+A,2012,mix,mix,7.1172,True,False,False,3,False,trace_errors > match_flows > check_timeouts
+A,2013,mix,mix,6.6656,True,False,False,3,False,trace_errors > match_flows > check_timeouts
+A,2014,mix,mix,7.4114,True,False,False,3,False,trace_errors > match_flows > check_timeouts
+A,2015,mix,mix,8.9012,True,False,False,3,False,trace_errors > match_flows > check_timeouts
+A,2016,mix,mix,7.4027,True,False,False,3,False,trace_errors > match_flows > check_timeouts
+A,2017,mix,mix,7.0257,True,False,False,3,False,trace_errors > match_flows > check_timeouts
+A,2018,mix,mix,6.1486,True,False,False,3,False,trace_errors > match_flows > check_timeouts
+A,2019,mix,mix,8.0722,True,False,False,3,False,trace_errors > match_flows > check_timeouts
+A,2020,mix,mix,6.3288,True,False,False,3,False,trace_errors > match_flows > check_timeouts
+A,2021,mix,mix,8.4108,True,False,False,3,False,trace_errors > match_flows > check_timeouts
+A,2022,mix,mix,7.9048,True,False,False,3,False,trace_errors > match_flows > check_timeouts
+A,2023,mix,mix,7.9088,True,False,False,3,False,trace_errors > match_flows > check_timeouts
+A,2024,mix,mix,8.4425,True,False,False,3,False,trace_errors > match_flows > check_timeouts
+B,2000,release,release,7.9828,True,True,True,5,False,trace_errors > check_timeouts > replay_pairs
+B,2001,release,release,9.8463,True,True,True,5,False,trace_errors > check_timeouts > replay_pairs
+B,2002,release,release,8.9997,True,True,True,5,False,trace_errors > check_timeouts > replay_pairs
+B,2003,release,release,6.8301,True,True,True,5,False,trace_errors > check_timeouts > replay_pairs
+B,2004,release,release,8.0261,True,True,True,5,False,trace_errors > check_timeouts > replay_pairs
+B,2005,release,release,7.3857,True,True,True,5,False,trace_errors > check_timeouts > replay_pairs
+B,2006,release,release,7.4366,True,True,True,5,False,trace_errors > check_timeouts > replay_pairs
+B,2007,release,release,8.3265,True,True,True,5,False,trace_errors > check_timeouts > replay_pairs
+B,2008,release,release,11.566,True,True,True,5,False,trace_errors > check_timeouts > replay_pairs
+B,2009,release,release,9.0093,True,True,True,5,False,trace_errors > check_timeouts > replay_pairs
+B,2010,release,release,9.1074,True,True,True,5,False,trace_errors > check_timeouts > replay_pairs
+B,2011,release,release,7.7916,True,True,True,5,False,trace_errors > check_timeouts > replay_pairs
+B,2012,release,release,8.7054,True,True,True,5,False,trace_errors > check_timeouts > replay_pairs
+B,2013,release,release,10.4159,True,True,True,5,False,trace_errors > check_timeouts > replay_pairs
+B,2014,release,release,9.005,True,True,True,5,False,trace_errors > check_timeouts > replay_pairs
+B,2015,release,release,12.0534,True,True,True,5,False,trace_errors > check_timeouts > replay_pairs
+B,2016,release,release,10.383,True,True,True,5,False,trace_errors > check_timeouts > replay_pairs
+B,2017,release,release,8.8191,True,True,True,5,False,trace_errors > check_timeouts > replay_pairs
+B,2018,release,release,10.1949,True,True,True,5,False,trace_errors > check_timeouts > replay_pairs
+B,2019,release,release,8.7727,True,True,True,5,False,trace_errors > check_timeouts > replay_pairs
+B,2020,release,release,9.6085,True,True,True,5,False,trace_errors > check_timeouts > replay_pairs
+B,2021,release,release,12.2521,True,True,True,5,False,trace_errors > check_timeouts > replay_pairs
+B,2022,release,release,11.0706,True,True,True,5,False,trace_errors > check_timeouts > replay_pairs
+B,2023,release,release,8.3807,True,True,True,5,False,trace_errors > check_timeouts > replay_pairs
+B,2024,release,release,9.4311,True,True,True,5,False,trace_errors > check_timeouts > replay_pairs
+C,2000,release,release,-1.9729,False,True,True,5,False,check_timeouts > trace_errors > replay_pairs
+C,2001,release,release,1.022,False,True,True,5,False,check_timeouts > trace_errors > replay_pairs
+C,2002,release,release,0.4968,False,True,True,5,False,check_timeouts > trace_errors > replay_pairs
+C,2003,release,release,-4.0364,False,True,True,5,False,trace_errors > check_timeouts > replay_pairs
+C,2004,release,release,-1.6055,False,True,True,5,False,check_timeouts > trace_errors > replay_pairs
+C,2005,release,release,0.7297,False,True,True,5,False,check_timeouts > trace_errors > replay_pairs
+C,2006,release,release,-0.0074,False,True,True,5,False,check_timeouts > trace_errors > replay_pairs
+C,2007,release,release,-1.837,False,True,True,5,False,check_timeouts > trace_errors > replay_pairs
+C,2008,release,release,1.8679,False,True,True,5,False,check_timeouts > trace_errors > replay_pairs
+C,2009,release,release,-2.6754,False,True,True,5,False,check_timeouts > trace_errors > replay_pairs
+C,2010,release,release,0.5376,False,True,True,5,False,check_timeouts > trace_errors > replay_pairs
+C,2011,release,release,-1.6158,False,True,True,5,False,check_timeouts > trace_errors > replay_pairs
+C,2012,release,release,-0.3552,False,True,True,5,False,check_timeouts > trace_errors > replay_pairs
+C,2013,release,release,1.6709,False,True,True,5,False,check_timeouts > trace_errors > replay_pairs
+C,2014,release,release,0.328,False,True,True,5,False,check_timeouts > trace_errors > replay_pairs
+C,2015,release,release,1.3777,False,True,True,5,False,check_timeouts > trace_errors > replay_pairs
+C,2016,release,release,1.4366,False,True,True,5,False,check_timeouts > trace_errors > replay_pairs
+C,2017,release,release,0.1608,False,True,True,5,False,check_timeouts > trace_errors > replay_pairs
+C,2018,release,release,2.0256,False,True,True,5,False,check_timeouts > trace_errors > replay_pairs
+C,2019,release,release,-0.5151,False,True,True,5,False,check_timeouts > trace_errors > replay_pairs
+C,2020,release,release,1.2028,False,True,True,5,False,check_timeouts > trace_errors > replay_pairs
+C,2021,release,release,1.2944,False,True,True,5,False,check_timeouts > trace_errors > replay_pairs
+C,2022,release,release,1.8885,False,True,True,5,False,check_timeouts > trace_errors > replay_pairs
+C,2023,release,release,-1.2381,False,True,True,5,False,check_timeouts > trace_errors > replay_pairs
+C,2024,release,release,-0.7149,False,True,True,5,False,check_timeouts > trace_errors > replay_pairs
+D,2000,gateway,gateway,-1.2985,False,False,False,3,False,check_timeouts > trace_errors > match_flows
+D,2001,gateway,gateway,-0.1557,False,False,False,3,False,check_timeouts > trace_errors > match_flows
+D,2002,gateway,gateway,-0.1625,False,False,False,3,False,check_timeouts > trace_errors > match_flows
+D,2003,gateway,gateway,0.2873,False,False,False,3,False,check_timeouts > trace_errors > match_flows
+D,2004,gateway,gateway,0.4912,False,False,False,3,False,check_timeouts > trace_errors > match_flows
+D,2005,gateway,gateway,-0.1819,False,False,False,3,False,check_timeouts > trace_errors > match_flows
+D,2006,gateway,gateway,-0.0182,False,False,False,3,False,check_timeouts > trace_errors > match_flows
+D,2007,gateway,gateway,-1.3215,False,False,False,3,False,check_timeouts > trace_errors > match_flows
+D,2008,gateway,gateway,1.4586,False,False,False,3,False,check_timeouts > trace_errors > match_flows
+D,2009,gateway,gateway,1.5731,False,False,False,3,False,check_timeouts > trace_errors > match_flows
+D,2010,gateway,gateway,-1.5355,False,False,False,3,False,check_timeouts > trace_errors > match_flows
+D,2011,gateway,gateway,1.8044,False,False,False,3,False,check_timeouts > trace_errors > match_flows
+D,2012,gateway,gateway,-0.5408,False,False,False,3,False,check_timeouts > trace_errors > match_flows
+D,2013,gateway,gateway,-0.2681,False,False,False,3,False,check_timeouts > trace_errors > match_flows
+D,2014,gateway,gateway,-0.7691,False,False,False,3,False,check_timeouts > trace_errors > match_flows
+D,2015,gateway,gateway,1.7534,False,False,False,3,False,check_timeouts > trace_errors > match_flows
+D,2016,gateway,hold,-2.1823,False,False,False,3,False,check_timeouts > trace_errors > match_flows
+D,2017,gateway,gateway,-1.5609,False,False,False,3,False,check_timeouts > trace_errors > match_flows
+D,2018,gateway,gateway,-1.0806,False,False,False,3,False,check_timeouts > trace_errors > match_flows
+D,2019,gateway,gateway,0.6801,False,False,False,3,False,check_timeouts > trace_errors > match_flows
+D,2020,gateway,hold,2.3872,False,False,False,3,False,check_timeouts > trace_errors > match_flows
+D,2021,gateway,gateway,0.4701,False,False,False,3,False,check_timeouts > trace_errors > match_flows
+D,2022,gateway,gateway,0.334,False,False,False,3,False,check_timeouts > trace_errors > match_flows
+D,2023,gateway,hold,2.0899,False,False,False,3,False,check_timeouts > trace_errors > match_flows
+D,2024,gateway,gateway,-0.7239,False,False,False,3,False,check_timeouts > trace_errors > match_flows
+E,2000,compound,compound,5.8849,True,True,True,5,False,trace_errors > check_timeouts > replay_pairs
+E,2001,compound,compound,8.7241,True,True,True,5,False,trace_errors > check_timeouts > replay_pairs
+E,2002,compound,compound,7.995,True,True,True,5,False,trace_errors > check_timeouts > replay_pairs
+E,2003,compound,compound,6.898,True,True,True,5,False,trace_errors > check_timeouts > replay_pairs
+E,2004,compound,compound,8.3672,True,True,True,5,False,trace_errors > check_timeouts > replay_pairs
+E,2005,compound,compound,7.616,True,True,True,5,False,trace_errors > check_timeouts > replay_pairs
+E,2006,compound,compound,9.337,True,True,True,5,False,trace_errors > check_timeouts > replay_pairs
+E,2007,compound,compound,5.016,True,True,True,5,False,trace_errors > check_timeouts > replay_pairs
+E,2008,compound,compound,11.1082,True,True,True,5,False,trace_errors > check_timeouts > replay_pairs
+E,2009,compound,compound,9.4082,True,True,True,5,False,trace_errors > check_timeouts > replay_pairs
+E,2010,compound,compound,4.8995,True,True,True,5,False,trace_errors > check_timeouts > replay_pairs
+E,2011,compound,compound,11.0827,True,True,True,5,False,trace_errors > check_timeouts > replay_pairs
+E,2012,compound,compound,6.0433,True,True,True,5,False,trace_errors > check_timeouts > replay_pairs
+E,2013,compound,compound,7.9505,True,True,True,5,False,trace_errors > check_timeouts > replay_pairs
+E,2014,compound,compound,6.4374,True,True,True,5,False,trace_errors > check_timeouts > replay_pairs
+E,2015,compound,compound,11.003,True,True,True,5,False,trace_errors > check_timeouts > replay_pairs
+E,2016,compound,compound,6.6899,True,True,True,5,False,trace_errors > check_timeouts > replay_pairs
+E,2017,compound,compound,5.3307,True,True,True,5,False,trace_errors > check_timeouts > replay_pairs
+E,2018,compound,compound,7.9194,True,True,True,5,False,trace_errors > check_timeouts > replay_pairs
+E,2019,compound,compound,10.4431,True,True,True,5,False,trace_errors > check_timeouts > replay_pairs
+E,2020,compound,compound,10.9229,True,True,True,5,False,trace_errors > check_timeouts > replay_pairs
+E,2021,compound,compound,10.3727,True,True,True,5,False,trace_errors > check_timeouts > replay_pairs
+E,2022,compound,compound,8.9143,True,True,True,5,False,trace_errors > check_timeouts > replay_pairs
+E,2023,compound,compound,9.5091,True,True,True,5,False,trace_errors > check_timeouts > replay_pairs
+E,2024,compound,compound,7.177,True,True,True,5,False,trace_errors > check_timeouts > replay_pairs
+F,2000,steady,steady,-1.2443,False,False,False,3,False,check_timeouts > trace_errors > match_flows
+F,2001,steady,steady,0.0556,False,False,False,3,False,check_timeouts > trace_errors > match_flows
+F,2002,steady,steady,-1.0696,False,False,False,3,False,check_timeouts > trace_errors > match_flows
+F,2003,steady,steady,-1.0113,False,False,False,3,False,check_timeouts > trace_errors > match_flows
+F,2004,steady,steady,-0.8653,False,False,False,3,False,check_timeouts > trace_errors > match_flows
+F,2005,steady,steady,-1.5419,False,False,False,3,False,check_timeouts > trace_errors > match_flows
+F,2006,steady,steady,-2.0853,False,False,False,3,False,check_timeouts > trace_errors > match_flows
+F,2007,steady,steady,0.6219,False,False,False,3,False,check_timeouts > trace_errors > match_flows
+F,2008,steady,steady,0.743,False,False,False,3,False,check_timeouts > trace_errors > match_flows
+F,2009,steady,steady,0.8506,False,False,False,3,False,check_timeouts > trace_errors > match_flows
+F,2010,steady,steady,0.7413,False,False,False,3,False,check_timeouts > trace_errors > match_flows
+F,2011,steady,steady,-1.8767,False,False,False,3,False,check_timeouts > trace_errors > match_flows
+F,2012,steady,steady,-0.4139,False,False,False,3,False,check_timeouts > trace_errors > match_flows
+F,2013,steady,steady,0.9597,False,False,False,3,False,check_timeouts > trace_errors > match_flows
+F,2014,steady,steady,-0.1926,False,False,False,3,False,check_timeouts > trace_errors > match_flows
+F,2015,steady,steady,1.3109,False,False,False,3,False,check_timeouts > trace_errors > match_flows
+F,2016,steady,steady,-0.0403,False,False,False,3,False,check_timeouts > trace_errors > match_flows
+F,2017,steady,steady,0.6559,False,False,False,3,False,check_timeouts > trace_errors > match_flows
+F,2018,steady,steady,0.32,False,False,False,3,False,check_timeouts > trace_errors > match_flows
+F,2019,steady,steady,-1.3619,False,False,False,3,False,check_timeouts > trace_errors > match_flows
+F,2020,steady,steady,0.0847,False,False,False,3,False,check_timeouts > trace_errors > match_flows
+F,2021,steady,steady,0.6819,False,False,False,3,False,check_timeouts > trace_errors > match_flows
+F,2022,steady,steady,1.4612,False,False,False,3,False,check_timeouts > trace_errors > match_flows
+F,2023,steady,steady,-1.2051,False,False,False,3,False,check_timeouts > trace_errors > match_flows
+F,2024,steady,steady,0.1931,False,False,False,3,False,check_timeouts > trace_errors > match_flows
+G,2000,hold,hold,5.1909,True,False,False,0,False,
+G,2001,hold,hold,10.0339,True,False,False,0,False,
+G,2002,hold,hold,8.1336,True,False,False,0,False,
+G,2003,hold,hold,10.5151,True,False,False,0,False,
+G,2004,hold,hold,-1.3221,False,False,False,0,False,
+G,2005,hold,hold,15.0,True,False,False,0,False,
+G,2006,hold,hold,9.4566,True,False,False,0,False,
+G,2007,hold,hold,-4.9524,False,False,False,0,False,
+G,2008,hold,hold,8.6427,True,False,False,0,False,
+G,2009,hold,hold,12.9426,True,False,False,0,False,
+G,2010,hold,hold,13.4921,True,False,False,0,False,
+G,2011,hold,hold,6.3271,True,False,False,0,False,
+G,2012,hold,hold,5.2528,True,False,False,0,False,
+G,2013,hold,hold,6.807,True,False,False,0,False,
+G,2014,hold,hold,7.291,True,False,False,0,False,
+G,2015,hold,hold,11.3095,True,False,False,0,False,
+G,2016,hold,hold,9.077,True,False,False,0,False,
+G,2017,hold,hold,13.3333,True,False,False,0,False,
+G,2018,hold,hold,6.0793,True,False,False,0,False,
+G,2019,hold,hold,14.5551,True,False,False,0,False,
+G,2020,hold,hold,4.5455,True,False,False,0,False,
+G,2021,hold,hold,23.1438,True,False,False,0,False,
+G,2022,hold,hold,20.0,True,False,False,0,False,
+G,2023,hold,hold,10.25,True,False,False,0,False,
+G,2024,hold,hold,9.5025,True,False,False,0,False,
+H,2000,hold,hold,16.5714,True,False,False,2,False,trace_errors > match_flows
+H,2001,hold,hold,12.7946,True,False,False,2,False,trace_errors > match_flows
+H,2002,hold,hold,13.4133,True,False,False,2,False,trace_errors > match_flows
+H,2003,hold,hold,15.5164,True,False,False,2,False,trace_errors > match_flows
+H,2004,hold,hold,14.3358,True,False,False,2,False,trace_errors > match_flows
+H,2005,hold,hold,10.8955,True,False,False,2,False,trace_errors > match_flows
+H,2006,hold,hold,10.8795,True,False,False,2,False,trace_errors > match_flows
+H,2007,hold,hold,15.1995,True,False,False,2,False,trace_errors > match_flows
+H,2008,hold,hold,14.3837,True,False,False,2,False,trace_errors > match_flows
+H,2009,hold,hold,16.7264,True,False,False,2,False,trace_errors > match_flows
+H,2010,hold,hold,13.3136,True,False,False,2,False,trace_errors > match_flows
+H,2011,hold,hold,14.5635,True,False,False,2,False,trace_errors > match_flows
+H,2012,hold,hold,12.9547,True,False,False,2,False,trace_errors > match_flows
+H,2013,hold,hold,13.3898,True,False,False,2,False,trace_errors > match_flows
+H,2014,hold,hold,13.0868,True,False,False,2,False,trace_errors > match_flows
+H,2015,hold,hold,16.4127,True,False,False,2,False,trace_errors > match_flows
+H,2016,hold,hold,14.2831,True,False,False,2,False,trace_errors > match_flows
+H,2017,hold,hold,12.8957,True,False,False,2,False,trace_errors > match_flows
+H,2018,hold,hold,12.0395,True,False,False,2,False,trace_errors > match_flows
+H,2019,hold,hold,14.889,True,False,False,2,False,trace_errors > match_flows
+H,2020,hold,hold,12.9388,True,False,False,2,False,trace_errors > match_flows
+H,2021,hold,hold,15.2661,True,False,False,2,False,trace_errors > match_flows
+H,2022,hold,hold,14.8653,True,False,False,2,False,trace_errors > match_flows
+H,2023,hold,hold,15.0356,True,False,False,2,False,trace_errors > match_flows
+H,2024,hold,hold,15.4559,True,False,False,2,False,trace_errors > match_flows

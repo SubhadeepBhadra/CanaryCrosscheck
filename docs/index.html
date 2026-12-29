@@ -1,0 +1,1144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CanaryScope · Checkout investigation</title>
+<style>:root {
+  --ink: #132f2b;
+  --sub: #526963;
+  --bg: #f3f5f2;
+  --edge: #dbe2dd;
+  --teal: #117760;
+  --green: #0f493f;
+  --orange: #bd511d;
+  --mono: ui-monospace, Consolas, "Liberation Mono", monospace;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font:
+    15px/1.48 -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Arial,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+button,
+select,
+input {
+  font: inherit;
+  color: inherit;
+  min-width: 0;
+}
+button,
+select,
+a,
+summary {
+  cursor: pointer;
+}
+a {
+  text-decoration: none;
+}
+button {
+  border: none;
+  background: none;
+  padding: 0;
+  font-weight: 600;
+}
+button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+[hidden] {
+  display: none !important;
+}
+:focus-visible {
+  outline: 3px solid #f29b3f;
+  outline-offset: 3px;
+}
+.wrap {
+  width: min(1190px, 92%);
+  margin: auto;
+}
+header {
+  background: #fff;
+  border-bottom: 1px solid var(--edge);
+}
+.nav,
+.brand,
+nav,
+.mast,
+.exports,
+.row,
+.legend,
+.section-head,
+footer,
+.step-top,
+.actions,
+.stack-label,
+.segment,
+.measures,
+.pair {
+  display: flex;
+  align-items: center;
+}
+.nav {
+  height: 70px;
+  gap: 24px;
+}
+.brand {
+  gap: 8px;
+  font-size: 21px;
+  font-weight: 720;
+  letter-spacing: -0.8px;
+}
+nav {
+  gap: 28px;
+  margin-left: 22px;
+  height: 100%;
+}
+.tab,
+.plain {
+  font-size: 14px;
+  color: var(--sub);
+  font-weight: 550;
+}
+.tab {
+  height: 100%;
+  border-bottom: 3px solid transparent;
+  padding-top: 3px;
+}
+.tab.active,
+.tab:hover,
+.plain:hover {
+  color: var(--teal);
+  border-color: var(--teal);
+}
+.spacer {
+  flex: 1;
+}
+.tag,
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.tag:before,
+.dot {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #168366;
+}
+.tag {
+  color: #226153;
+  background: #edf6ee;
+  padding: 5px 10px;
+  border-radius: 18px;
+}
+.mast,
+.section-head,
+footer,
+.stack-label {
+  justify-content: space-between;
+  gap: 12px;
+}
+.mast {
+  margin: 32px 0 21px;
+  align-items: end;
+}
+.eyebrow,
+label,
+.meta,
+.micro {
+  font: 600 11px/1.45 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 1.15px;
+  color: var(--sub);
+}
+.eyebrow {
+  color: var(--teal);
+  margin: 0 0 5px;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+h1 {
+  font-size: clamp(31px, 4vw, 40px);
+  letter-spacing: -1.7px;
+  line-height: 1.1;
+  font-weight: 660;
+}
+h2 {
+  font-size: 19px;
+  line-height: 1.25;
+  letter-spacing: -0.55px;
+}
+h3 {
+  font-size: 15px;
+  line-height: 1.4;
+  letter-spacing: -0.2px;
+}
+.exports {
+  gap: 22px;
+  padding-bottom: 4px;
+}
+.panel {
+  border: 1px solid var(--edge);
+  background: #fff;
+  border-radius: 14px;
+  box-shadow: 0 2px 3px #16281a03;
+  overflow: hidden;
+}
+#controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 18px 22px;
+  align-items: end;
+}
+label {
+  display: grid;
+  gap: 7px;
+  letter-spacing: 0.75px;
+  min-width: 0;
+}
+.sample {
+  flex: 1.4;
+}
+#modebox {
+  flex: 1;
+}
+#seedbox {
+  width: 102px;
+}
+#budgetbox {
+  width: 85px;
+}
+input,
+select,
+.primary,
+.secondary {
+  height: 41px;
+  border-radius: 7px;
+  font:
+    500 14px/1.25 -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Arial,
+    sans-serif;
+  text-transform: none;
+  letter-spacing: 0;
+}
+input,
+select {
+  width: 100%;
+  padding: 0 11px;
+  background: #fafbf9;
+  border: 1px solid #d5ded9;
+}
+input[type="file"] {
+  padding: 9px;
+}
+#uploader,
+#consent {
+  flex-basis: 100%;
+}
+#previewNote {
+  align-self: center;
+  order: 0;
+  flex: 1;
+  color: var(--sub);
+  font-size: 13px;
+}
+.preview #run {
+  order: 1;
+}
+#consent {
+  color: #874511;
+  font-size: 13px;
+}
+.primary,
+.secondary {
+  padding: 0 18px;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 18px;
+  font-weight: 600;
+  transition: background 0.16s;
+}
+.primary {
+  background: var(--green);
+  color: white;
+}
+.primary:hover {
+  background: #126250;
+}
+.secondary {
+  border: 1px solid #bacfc6;
+  color: #204f43;
+}
+.secondary:hover {
+  background: #f3faf5;
+}
+#notice:not(:empty) {
+  margin-top: 16px;
+  color: var(--green);
+  font-size: 14px;
+}
+#notice.error {
+  color: #9f3819;
+}
+#workspace {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 20px;
+  margin-top: 20px;
+}
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+.chart,
+.breakdown,
+.trace {
+  padding: 23px 25px;
+}
+small,
+.quiet,
+.muted {
+  color: var(--sub);
+  font-size: 13px;
+}
+.measures {
+  margin: 24px 0 14px;
+  align-items: start;
+  gap: 18px;
+}
+.measure {
+  flex: 1;
+}
+.measure + .measure {
+  border-left: 1px solid var(--edge);
+  padding-left: 24px;
+}
+.legend {
+  font-size: 13px;
+  color: var(--sub);
+  gap: 7px;
+}
+.dot.orange {
+  background: #d26a30;
+}
+.value {
+  font-size: clamp(26px, 2.7vw, 35px);
+  letter-spacing: -1.4px;
+  line-height: 1.35;
+  font-weight: 590;
+}
+.value.orange {
+  color: var(--orange);
+}
+.value.green {
+  color: var(--teal);
+}
+.measure small {
+  font-size: 12px;
+}
+.plot {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 8px 0;
+}
+.plot text {
+  font: 12px var(--mono);
+  fill: var(--sub);
+}
+.caption {
+  font-size: 13px;
+  color: var(--sub);
+  border-top: 1px solid var(--edge);
+  padding-top: 13px;
+}
+.caption b {
+  color: var(--ink);
+}
+.verdict {
+  background: var(--green);
+  color: white;
+  padding: 25px;
+  border-radius: 14px;
+}
+.verdict .eyebrow {
+  color: #a8dfc7;
+}
+.verdict .section-head {
+  margin-bottom: 16px;
+}
+.verdict h2 {
+  font-size: 26px;
+  letter-spacing: -0.9px;
+  line-height: 1.16;
+}
+.verdict p {
+  color: #dbede5;
+  font-size: 14px;
+  line-height: 1.57;
+  margin-top: 10px;
+}
+.verdict .badge {
+  border: 1px solid #ffffff45;
+  padding: 4px 9px;
+  color: #fff;
+  border-radius: 20px;
+  font-size: 11px;
+}
+.verdict .eyebrow {
+  margin: 0;
+}
+.proposal {
+  margin-top: 20px;
+  padding-top: 17px;
+  border-top: 1px solid #ffffff35;
+}
+.proposal h3 {
+  margin: 4px 0 14px;
+}
+.actions {
+  gap: 10px;
+}
+.verdict .primary {
+  background: #e1f4db;
+  color: #123f35;
+  height: 37px;
+}
+.verdict .primary:hover {
+  background: white;
+}
+.verdict .secondary {
+  border-color: #ffffff65;
+  color: white;
+  height: 37px;
+}
+.verdict .secondary:hover {
+  background: #ffffff15;
+}
+.verdict details summary {
+  font-size: 14px;
+  color: #e1f4db;
+  font-weight: 600;
+}
+.verdict .micro {
+  color: #b2d9ce;
+}
+.trace .section-head {
+  margin-bottom: 14px;
+}
+.step {
+  border-top: 1px solid var(--edge);
+  padding: 16px 0;
+}
+.step:last-child {
+  padding-bottom: 0;
+}
+.step summary {
+  list-style: none;
+}
+.step summary::-webkit-details-marker {
+  display: none;
+}
+.step-top {
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 640;
+}
+.step-top:after {
+  content: "+";
+  font: 19px var(--mono);
+  color: var(--sub);
+}
+.step[open] .step-top:after {
+  content: "−";
+}
+.number {
+  display: inline-grid;
+  place-items: center;
+  width: 23px;
+  height: 23px;
+  font: 600 12px var(--mono);
+  background: #eaf4ee;
+  color: var(--green);
+  border-radius: 6px;
+  flex: none;
+}
+.step p {
+  font-size: 13px;
+  color: var(--sub);
+  line-height: 1.48;
+  margin: 6px 0 0 33px;
+}
+.detail {
+  background: #f3f6f3;
+  border-radius: 8px;
+  margin: 12px 0 0 32px;
+  padding: 13px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.detail p {
+  margin: 4px 0 0;
+}
+.detail .pair {
+  margin-top: 6px;
+  justify-content: space-between;
+  gap: 10px;
+  font: 12px var(--mono);
+}
+.bars {
+  margin: 17px 0 18px;
+}
+.stack-label {
+  font-size: 13px;
+  margin-bottom: 7px;
+}
+.segment {
+  height: 12px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: #d8e2dc;
+  margin-bottom: 13px;
+}
+.segment span {
+  display: block;
+  height: 100%;
+  background: var(--teal);
+}
+.segment span.canary {
+  background: #d16b34;
+}
+.metric {
+  font: 600 13px var(--mono);
+  color: var(--green);
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+th,
+td {
+  text-align: right;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--edge);
+}
+th {
+  color: var(--sub);
+  font-weight: 500;
+}
+th:first-child,
+td:first-child {
+  text-align: left;
+}
+tr:last-child td {
+  border: 0;
+}
+.breakdown .caption {
+  margin-top: 14px;
+}
+footer {
+  margin: 24px 0 35px;
+  color: var(--sub);
+  font-size: 12px;
+  flex-wrap: wrap;
+}
+dialog {
+  color: var(--ink);
+  border: 0;
+  border-radius: 15px;
+  width: min(580px, 94%);
+  padding: 28px;
+}
+dialog::backdrop {
+  background: #122b2690;
+}
+dialog form {
+  float: right;
+}
+dialog p,
+dialog li {
+  font-size: 14px;
+  color: #435f57;
+  margin: 10px 0;
+}
+dialog code {
+  overflow-wrap: anywhere;
+}
+dialog h3 {
+  margin-top: 22px;
+}
+dialog ol {
+  padding-left: 19px;
+}
+.history {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: 18px;
+  width: 100%;
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--edge);
+}
+.history:last-child {
+  border-bottom: 0;
+}
+.history:hover {
+  background: #f7faf7;
+}
+.history small {
+  font-weight: 400;
+}
+.history .meta {
+  min-width: 75px;
+}
+@media (max-width: 970px) {
+  #workspace {
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  .measure + .measure {
+    padding-left: 10px;
+  }
+  .measures {
+    gap: 10px;
+  }
+  .chart,
+  .trace,
+  .breakdown,
+  .verdict {
+    padding: 19px;
+  }
+  #controls {
+    gap: 12px;
+    padding: 16px;
+  }
+  .sample {
+    flex-basis: 35%;
+  }
+  #modebox {
+    flex-basis: 42%;
+  }
+  .measure small {
+    display: block;
+  }
+  .section-head {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 780px) {
+  #workspace {
+    display: flex;
+    flex-direction: column;
+  }
+  .column {
+    display: contents;
+  }
+  .verdict {
+    order: -1;
+  }
+  .breakdown {
+    order: 2;
+  }
+  .nav {
+    gap: 14px;
+  }
+  .tag {
+    display: none;
+  }
+  nav {
+    margin-left: 8px;
+  }
+  .preview #previewNote {
+    flex-basis: 100%;
+    order: 2;
+  }
+  .mast {
+    margin-top: 24px;
+  }
+  #work .mast {
+    flex-wrap: wrap;
+  }
+  .history {
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .history small {
+    flex-basis: 100%;
+  }
+}
+@media (max-width: 520px) {
+  .nav {
+    height: auto;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding-top: 10px;
+  }
+  nav {
+    order: 3;
+    flex-basis: 100%;
+    height: 42px;
+    margin: 0;
+  }
+  .sample,
+  #modebox,
+  #run {
+    flex-basis: 100%;
+  }
+  #seedbox,
+  #budgetbox {
+    flex: 1;
+  }
+  .measures {
+    gap: 7px;
+  }
+  .value {
+    font-size: 23px;
+  }
+  .legend,
+  .measure small {
+    font-size: 11px;
+  }
+  .detail {
+    margin-left: 0;
+  }
+  .mast {
+    gap: 14px;
+  }
+  .chart,
+  .breakdown,
+  .trace,
+  .verdict {
+    padding: 17px;
+  }
+  #workspace {
+    margin-top: 14px;
+  }
+  .plot text {
+    font-size: 15px;
+  }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <div class="brand">
+      <svg viewBox="0 0 44 40" width="42" height="40" aria-hidden="true">
+        <path d="M1 7 28 16 37 9 35 25 19 33Z" fill="#207964"/>
+        <path d="M2 7 16 29 28 16Z" fill="#0c493f"/><path d="M16 29 7 38 20 33" fill="#0c493f"/>
+        <path d="m24 19 6-13 7 3-2 10Z" fill="#e39043"/><path d="m37 9 6 6-7-1" fill="#0c493f"/>
+        <circle cx="33" cy="11" r="1.3" fill="#132d28"/>
+      </svg>
+      CanaryScope
+    </div>
+    <nav>
+      <button id="home" class="tab active">Investigation</button>
+      <button id="history" class="tab">History</button>
+    </nav>
+    <div class="spacer"></div>
+    <span id="scope" class="tag">Local sandbox</span>
+    <button class="plain" id="guide">Guide</button>
+  </div>
+</header>
+<main class="wrap">
+  <div id="work">
+    <div class="mast">
+      <div>
+        <div class="eyebrow" id="context">Payments / Release lab</div>
+        <h1>Checkout rollout</h1>
+      </div>
+      <div class="exports"><a class="plain" id="events" hidden>Events CSV ↓</a>
+      <button class="plain" id="export" disabled>Export run ↓</button></div>
+    </div>
+    <form id="controls" class="panel">
+      <label class="sample">Traffic window<select id="sample" required></select></label>
+      <label id="seedbox">Seed<input id="seed" type="number" min="0" max="999999" value="42" required></label>
+      <label id="budgetbox">Credits<select id="budget"><option>6</option><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select></label>
+      <label id="modebox">Planner<select id="mode"><option value="local">Local · information gain</option><option value="groq" id="llm">Groq · tool calling</option></select></label>
+      <button class="primary" id="run" type="submit">Run investigation <span aria-hidden="true">→</span></button>
+      <div id="uploader" hidden><label>CSV events<input type="file" id="file" accept=".csv"></label><small>Use the four columns in the guide. Up to 20,000 events.</small></div>
+      <p id="consent" hidden>Groq receives aggregate failure rates and tool summaries. The event rows stay local. API charges may apply.</p>
+      <p id="previewNote" hidden>Recorded LangGraph runs · seed 42 · 6 credits · local planner</p>
+    </form>
+    <div role="status" id="notice"></div>
+    <div id="workspace"></div>
+  </div>
+  <section id="archive" hidden><div class="mast"><h1>Run history</h1></div><div class="panel" id="rows"></div></section>
+  <footer><span id="foot">Single-user lab · synthetic traffic</span><span>Rates count all unsuccessful checkouts. pp = percentage points.</span></footer>
+</main>
+<dialog id="help" aria-labelledby="help-title">
+  <form method="dialog"><button class="plain" aria-label="Close">Close ×</button></form>
+  <div class="eyebrow">Field guide</div><h2 id="help-title">Read an investigation</h2>
+  <p>A <b>canary</b> is a new build serving part of a release. Stable is the current build. Both see orders in the same 20-minute window.</p>
+  <ol>
+    <li>Start with <b>A</b>. Compare the headline gap with the matched gap. Matching gives stable the same guest and saved traffic proportions as canary.</li>
+    <li>Open <b>C</b>. A small raw gap can hide a broken promotion parser. The replay tool sends each synthetic order to both handlers using the same gateway reply.</li>
+    <li>Try <b>E</b>. Read the replay result after approval. Timeouts still affect the stable build. <b>G</b> and <b>H</b> show why the agent sometimes stops.</li>
+  </ol>
+  <h3>How the agent chooses</h3>
+  <p>The local planner estimates how much each check distinguishes known incident families. It divides this by cost. Reads cost 1 credit, paired replay costs 3. Expand a step to inspect its scores. Evidence rules decide when to stop.</p>
+  <p id="helpLive">In the Python app, approving creates a local ticket and runs a simulation when relevant. Rejecting records only your decision. The optional Groq planner needs a server-side GROQ_API_KEY.</p>
+  <h3>Bring your own events</h3>
+  <p>The Python app accepts a UTF-8 CSV with the exact header <code>minute,build,flow,result</code>. Use minutes 0–19, stable or canary, saved or guest, and ok, declined, timeout or error. No live payment details. Imported events have no paired replay.</p>
+</dialog>
+<script>window.RECORDED_RUNS={"runs": {"A": {"run_id": "6f9ec2655d5a40a1ae426de91d5c96d1", "mode": "local", "budget": 6, "spent": 3, "overview": {"stable": {"n": 6907, "fail": 270, "rate": 0.039090777472129724, "trend": [0.04335260115606936, 0.03254437869822485, 0.04229607250755287, 0.022727272727272728, 0.03581267217630854, 0.0529595015576324, 0.042492917847025496, 0.05747126436781609, 0.059490084985835696, 0.037037037037037035, 0.03409090909090909, 0.03468208092485549, 0.0345821325648415, 0.033950617283950615, 0.027855153203342618, 0.03581267217630854, 0.03768115942028986, 0.04057971014492753, 0.03164556962025317, 0.04519774011299435]}, "canary": {"n": 3093, "fail": 311, "rate": 0.10054962819269318, "trend": [0.045454545454545456, 0.1111111111111111, 0.1242603550295858, 0.11486486486486487, 0.10948905109489052, 0.07262569832402235, 0.12244897959183673, 0.09210526315789473, 0.08163265306122448, 0.087248322147651, 0.10810810810810811, 0.1038961038961039, 0.11764705882352941, 0.11931818181818182, 0.07801418439716312, 0.0948905109489051, 0.0967741935483871, 0.12903225806451613, 0.08695652173913043, 0.11643835616438356]}, "gap": 0.06145885072056346, "replayable": true, "signal": "up"}, "steps": [{"tool": "match_flows", "source": "local", "reason": "Highest estimated information gain per credit (1.50 bits).", "scores": {"check_timeouts": 0.8113, "match_flows": 1.5, "replay_pairs": 0.3333, "trace_errors": 1.0}, "cost": 1, "result": {"signal": "aligned", "gap": 5.875762748666288e-05, "interval": [-0.016288175966701585, 0.01640569122167491], "cells": [{"flow": "saved", "stable": {"n": 5272, "fail": 65, "rate": 0.01232928679817906}, "canary": {"n": 681, "fail": 5, "rate": 0.007342143906020558}}, {"flow": "guest", "stable": {"n": 1635, "fail": 205, "rate": 0.12538226299694188}, "canary": {"n": 2412, "fail": 306, "rate": 0.12686567164179105}}], "summary": "Matched gap +0.01 pp. Approx. 95% interval from -1.63 pp to +1.64 pp."}}, {"tool": "trace_errors", "source": "local", "reason": "Collect the cheapest remaining check required by the evidence rules.", "scores": {"check_timeouts": 0.0, "replay_pairs": 0.0, "trace_errors": 0.0}, "cost": 1, "result": {"signal": "quiet", "stable": 0.0, "canary": 0.0, "summary": "Internal errors affected 0.00% of stable and 0.00% of canary requests."}}, {"tool": "check_timeouts", "source": "local", "reason": "Collect the cheapest remaining check required by the evidence rules.", "scores": {"check_timeouts": 0.0}, "cost": 1, "result": {"signal": "quiet", "stable": 0.0039090777472129724, "canary": 0.0019398642095053346, "summary": "Gateway timeouts affected 0.39% of stable and 0.19% of canary requests."}}], "finding": {"code": "mix", "title": "Traffic mix explains the gap", "detail": "The raw gap is +6.15 pp. Matching guest and saved checkout traffic gives +0.01 pp. Review the assignment of guest traffic before reverting.", "action": "Log an allocation review"}, "status": "approved", "receipt": {"decision": "approve", "time": "2026-12-29T18:03:19+00:00", "ticket": {"id": "CS-6F9EC2655D", "subject": "Log an allocation review", "scope": "local"}, "simulation": null}, "created": "2026-12-29T18:03:19+00:00", "sample": "A", "seed": 42}, "B": {"run_id": "7ec61f1247f94868b3bfd73a89d9a56e", "mode": "local", "budget": 6, "spent": 6, "overview": {"stable": {"n": 4154, "fail": 291, "rate": 0.0700529610014444, "trend": [0.08695652173913043, 0.04411764705882353, 0.07352941176470588, 0.07804878048780488, 0.07692307692307693, 0.061611374407582936, 0.041666666666666664, 0.06481481481481481, 0.06930693069306931, 0.06282722513089005, 0.08571428571428572, 0.06912442396313365, 0.0970873786407767, 0.10426540284360189, 0.06666666666666667, 0.08415841584158416, 0.06278026905829596, 0.04672897196261682, 0.075, 0.05238095238095238]}, "canary": {"n": 1846, "fail": 287, "rate": 0.15547128927410617, "trend": [0.10752688172043011, 0.13541666666666666, 0.14583333333333334, 0.15789473684210525, 0.19047619047619047, 0.10112359550561797, 0.20238095238095238, 0.13095238095238096, 0.12244897959183673, 0.21100917431192662, 0.18888888888888888, 0.0963855421686747, 0.20212765957446807, 0.0898876404494382, 0.14444444444444443, 0.17346938775510204, 0.18181818181818182, 0.18604651162790697, 0.13, 0.2]}, "gap": 0.08541832827266177, "replayable": true, "signal": "up"}, "steps": [{"tool": "match_flows", "source": "local", "reason": "Highest estimated information gain per credit (1.50 bits).", "scores": {"check_timeouts": 0.8113, "match_flows": 1.5, "replay_pairs": 0.3333, "trace_errors": 1.0}, "cost": 1, "result": {"signal": "worse", "gap": 0.08333014882463212, "interval": [0.06520578875475257, 0.10145450889451167], "cells": [{"flow": "saved", "stable": {"n": 2069, "fail": 32, "rate": 0.015466408893185114}, "canary": {"n": 884, "fail": 86, "rate": 0.09728506787330317}}, {"flow": "guest", "stable": {"n": 2085, "fail": 259, "rate": 0.12422062350119904}, "canary": {"n": 962, "fail": 201, "rate": 0.20893970893970895}}], "summary": "Matched gap +8.33 pp. Approx. 95% interval from +6.52 pp to +10.15 pp."}}, {"tool": "check_timeouts", "source": "local", "reason": "Highest estimated information gain per credit (1.00 bits).", "scores": {"check_timeouts": 1.0, "replay_pairs": 0.0, "trace_errors": 0.0}, "cost": 1, "result": {"signal": "quiet", "stable": 0.0038517091959557053, "canary": 0.0016251354279523294, "summary": "Gateway timeouts affected 0.39% of stable and 0.16% of canary requests."}}, {"tool": "trace_errors", "source": "local", "reason": "Collect the cheapest remaining check required by the evidence rules.", "scores": {"replay_pairs": 0.0, "trace_errors": 0.0}, "cost": 1, "result": {"signal": "new", "stable": 0.0, "canary": 0.09534127843986999, "summary": "Internal errors affected 0.00% of stable and 9.53% of canary requests."}}, {"tool": "replay_pairs", "source": "local", "reason": "Collect the cheapest remaining check required by the evidence rules.", "scores": {"replay_pairs": 0.0}, "cost": 3, "result": {"signal": "regression", "n": 6000, "lost": 633, "gained": 0, "summary": "633 of 6,000 orders succeeded only on stable. 0 succeeded only on canary."}}], "finding": {"code": "release", "title": "Release regression", "detail": "Replay broke 633 previously successful orders out of 6,000. The canary also has more internal errors. Gateway timeouts are low.", "action": "Revert sandbox traffic to stable"}, "status": "approved", "receipt": {"decision": "approve", "time": "2026-12-29T18:03:19+00:00", "ticket": {"id": "CS-7EC61F1247", "subject": "Revert sandbox traffic to stable", "scope": "local"}, "simulation": {"orders": 6000, "before": 578, "after": 418, "canary_share": 0}}, "created": "2026-12-29T18:03:19+00:00", "sample": "B", "seed": 42}, "C": {"run_id": "2c382bf58375456b8eb531d4b7fb4526", "mode": "local", "budget": 6, "spent": 5, "overview": {"stable": {"n": 4154, "fail": 454, "rate": 0.10929224843524314, "trend": [0.14009661835748793, 0.08333333333333333, 0.10294117647058823, 0.13170731707317074, 0.13333333333333333, 0.10426540284360189, 0.0787037037037037, 0.08796296296296297, 0.10396039603960396, 0.07329842931937172, 0.10952380952380952, 0.10138248847926268, 0.17475728155339806, 0.11848341232227488, 0.10476190476190476, 0.12376237623762376, 0.11659192825112108, 0.08411214953271028, 0.125, 0.09047619047619047]}, "canary": {"n": 1846, "fail": 224, "rate": 0.12134344528710726, "trend": [0.0967741935483871, 0.11458333333333333, 0.09375, 0.10526315789473684, 0.13333333333333333, 0.07865168539325842, 0.13095238095238096, 0.11904761904761904, 0.11224489795918367, 0.1926605504587156, 0.1111111111111111, 0.08433734939759036, 0.1595744680851064, 0.07865168539325842, 0.1111111111111111, 0.17346938775510204, 0.12987012987012986, 0.12790697674418605, 0.12, 0.13333333333333333]}, "gap": 0.012051196851864121, "replayable": true, "signal": "flat"}, "steps": [{"tool": "check_timeouts", "source": "local", "reason": "Highest estimated information gain per credit (0.93 bits).", "scores": {"check_timeouts": 0.9275, "match_flows": 0.8981, "replay_pairs": 0.2994, "trace_errors": 0.8981}, "cost": 1, "result": {"signal": "quiet", "stable": 0.0038517091959557053, "canary": 0.0016251354279523294, "summary": "Gateway timeouts affected 0.39% of stable and 0.16% of canary requests."}}, {"tool": "trace_errors", "source": "local", "reason": "Highest estimated information gain per credit (1.00 bits).", "scores": {"match_flows": 0.9986, "replay_pairs": 0.3329, "trace_errors": 0.9986}, "cost": 1, "result": {"signal": "new", "stable": 0.0, "canary": 0.09534127843986999, "summary": "Internal errors affected 0.00% of stable and 9.53% of canary requests."}}, {"tool": "replay_pairs", "source": "local", "reason": "Collect the cheapest remaining check required by the evidence rules.", "scores": {"replay_pairs": 0.0}, "cost": 3, "result": {"signal": "regression", "n": 6000, "lost": 627, "gained": 0, "summary": "627 of 6,000 orders succeeded only on stable. 0 succeeded only on canary."}}], "finding": {"code": "release", "title": "Release regression", "detail": "Replay broke 627 previously successful orders out of 6,000. The canary also has more internal errors. Gateway timeouts are low.", "action": "Revert sandbox traffic to stable"}, "status": "approved", "receipt": {"decision": "approve", "time": "2026-12-29T18:03:19+00:00", "ticket": {"id": "CS-2C382BF583", "subject": "Revert sandbox traffic to stable", "scope": "local"}, "simulation": {"orders": 6000, "before": 678, "after": 507, "canary_share": 0}}, "created": "2026-12-29T18:03:19+00:00", "sample": "C", "seed": 42}, "D": {"run_id": "bb267189c6b84af794516c7e756d2cf7", "mode": "local", "budget": 6, "spent": 3, "overview": {"stable": {"n": 4197, "fail": 721, "rate": 0.17178937336192518, "trend": [0.1642512077294686, 0.1926605504587156, 0.1323529411764706, 0.13333333333333333, 0.1943127962085308, 0.14953271028037382, 0.14285714285714285, 0.15246636771300448, 0.12380952380952381, 0.1932367149758454, 0.2112676056338028, 0.1848341232227488, 0.15566037735849056, 0.20098039215686275, 0.2097560975609756, 0.20909090909090908, 0.18048780487804877, 0.14285714285714285, 0.1724137931034483, 0.19]}, "canary": {"n": 1803, "fail": 305, "rate": 0.16916250693288962, "trend": [0.13978494623655913, 0.14634146341463414, 0.16666666666666666, 0.2111111111111111, 0.1348314606741573, 0.1511627906976744, 0.17777777777777778, 0.15584415584415584, 0.2222222222222222, 0.20430107526881722, 0.1724137931034483, 0.16853932584269662, 0.17045454545454544, 0.13541666666666666, 0.21052631578947367, 0.2, 0.12631578947368421, 0.17777777777777778, 0.15463917525773196, 0.16]}, "gap": -0.0026268664290355626, "replayable": true, "signal": "flat"}, "steps": [{"tool": "check_timeouts", "source": "local", "reason": "Highest estimated information gain per credit (0.93 bits).", "scores": {"check_timeouts": 0.9275, "match_flows": 0.8981, "replay_pairs": 0.2994, "trace_errors": 0.8981}, "cost": 1, "result": {"signal": "shared", "stable": 0.10221586847748391, "canary": 0.09983361064891846, "summary": "Gateway timeouts affected 10.22% of stable and 9.98% of canary requests."}}, {"tool": "trace_errors", "source": "local", "reason": "Collect the cheapest remaining check required by the evidence rules.", "scores": {"match_flows": 0.0, "replay_pairs": 0.0, "trace_errors": 0.0}, "cost": 1, "result": {"signal": "quiet", "stable": 0.0, "canary": 0.0, "summary": "Internal errors affected 0.00% of stable and 0.00% of canary requests."}}, {"tool": "match_flows", "source": "local", "reason": "Collect the cheapest remaining check required by the evidence rules.", "scores": {"match_flows": 0.0}, "cost": 1, "result": {"signal": "aligned", "gap": -0.0012679316238934754, "interval": [-0.021710901456393213, 0.019175038208606263], "cells": [{"flow": "saved", "stable": {"n": 2061, "fail": 223, "rate": 0.10819990295972828}, "canary": {"n": 905, "fail": 101, "rate": 0.11160220994475138}}, {"flow": "guest", "stable": {"n": 2136, "fail": 498, "rate": 0.23314606741573032}, "canary": {"n": 898, "fail": 204, "rate": 0.22717149220489977}}], "summary": "Matched gap -0.13 pp. Approx. 95% interval from -2.17 pp to +1.92 pp."}}], "finding": {"code": "gateway", "title": "Shared gateway fault", "detail": "Both builds show elevated gateway timeouts. Their matched failure rates are close.", "action": "Log a gateway incident"}, "status": "approved", "receipt": {"decision": "approve", "time": "2026-12-29T18:03:19+00:00", "ticket": {"id": "CS-BB267189C6", "subject": "Log a gateway incident", "scope": "local"}, "simulation": null}, "created": "2026-12-29T18:03:19+00:00", "sample": "D", "seed": 42}, "E": {"run_id": "2ff3e9bab97646b3be6e8b4d5b21bc76", "mode": "local", "budget": 6, "spent": 6, "overview": {"stable": {"n": 4197, "fail": 721, "rate": 0.17178937336192518, "trend": [0.1642512077294686, 0.1926605504587156, 0.1323529411764706, 0.13333333333333333, 0.1943127962085308, 0.14953271028037382, 0.14285714285714285, 0.15246636771300448, 0.12380952380952381, 0.1932367149758454, 0.2112676056338028, 0.1848341232227488, 0.15566037735849056, 0.20098039215686275, 0.2097560975609756, 0.20909090909090908, 0.18048780487804877, 0.14285714285714285, 0.1724137931034483, 0.19]}, "canary": {"n": 1803, "fail": 472, "rate": 0.2617859123682751, "trend": [0.24731182795698925, 0.2073170731707317, 0.28125, 0.34444444444444444, 0.24719101123595505, 0.23255813953488372, 0.2777777777777778, 0.22077922077922077, 0.3333333333333333, 0.3010752688172043, 0.26436781609195403, 0.21348314606741572, 0.29545454545454547, 0.25, 0.28421052631578947, 0.275, 0.23157894736842105, 0.24444444444444444, 0.25773195876288657, 0.22]}, "gap": 0.08999653900634991, "replayable": true, "signal": "up"}, "steps": [{"tool": "match_flows", "source": "local", "reason": "Highest estimated information gain per credit (1.50 bits).", "scores": {"check_timeouts": 0.8113, "match_flows": 1.5, "replay_pairs": 0.3333, "trace_errors": 1.0}, "cost": 1, "result": {"signal": "worse", "gap": 0.091355473811492, "interval": [0.06831094376520871, 0.1144000038577753], "cells": [{"flow": "saved", "stable": {"n": 2061, "fail": 223, "rate": 0.10819990295972828}, "canary": {"n": 905, "fail": 191, "rate": 0.2110497237569061}}, {"flow": "guest", "stable": {"n": 2136, "fail": 498, "rate": 0.23314606741573032}, "canary": {"n": 898, "fail": 281, "rate": 0.3129175946547884}}], "summary": "Matched gap +9.14 pp. Approx. 95% interval from +6.83 pp to +11.44 pp."}}, {"tool": "check_timeouts", "source": "local", "reason": "Highest estimated information gain per credit (1.00 bits).", "scores": {"check_timeouts": 1.0, "replay_pairs": 0.0, "trace_errors": 0.0}, "cost": 1, "result": {"signal": "shared", "stable": 0.10221586847748391, "canary": 0.08541320022185246, "summary": "Gateway timeouts affected 10.22% of stable and 8.54% of canary requests."}}, {"tool": "trace_errors", "source": "local", "reason": "Collect the cheapest remaining check required by the evidence rules.", "scores": {"replay_pairs": 0.0, "trace_errors": 0.0}, "cost": 1, "result": {"signal": "new", "stable": 0.0, "canary": 0.11647254575707154, "summary": "Internal errors affected 0.00% of stable and 11.65% of canary requests."}}, {"tool": "replay_pairs", "source": "local", "reason": "Collect the cheapest remaining check required by the evidence rules.", "scores": {"replay_pairs": 0.0}, "cost": 3, "result": {"signal": "regression", "n": 6000, "lost": 541, "gained": 0, "summary": "541 of 6,000 orders succeeded only on stable. 0 succeeded only on canary."}}], "finding": {"code": "compound", "title": "Two faults overlap", "detail": "Replay broke 541 previously successful orders out of 6,000. Both builds also time out. A rollback would leave the gateway issue unresolved.", "action": "Revert sandbox traffic and log a gateway incident"}, "status": "approved", "receipt": {"decision": "approve", "time": "2026-12-29T18:03:20+00:00", "ticket": {"id": "CS-2FF3E9BAB9", "subject": "Revert sandbox traffic and log a gateway incident", "scope": "local"}, "simulation": {"orders": 6000, "before": 1193, "after": 1026, "canary_share": 0}}, "created": "2026-12-29T18:03:19+00:00", "sample": "E", "seed": 42}, "F": {"run_id": "b3c9dfa6f1ea4f12ac1bd341725573aa", "mode": "local", "budget": 6, "spent": 3, "overview": {"stable": {"n": 4154, "fail": 291, "rate": 0.0700529610014444, "trend": [0.08695652173913043, 0.04411764705882353, 0.07352941176470588, 0.07804878048780488, 0.07692307692307693, 0.061611374407582936, 0.041666666666666664, 0.06481481481481481, 0.06930693069306931, 0.06282722513089005, 0.08571428571428572, 0.06912442396313365, 0.0970873786407767, 0.10426540284360189, 0.06666666666666667, 0.08415841584158416, 0.06278026905829596, 0.04672897196261682, 0.075, 0.05238095238095238]}, "canary": {"n": 1846, "fail": 127, "rate": 0.06879739978331528, "trend": [0.03225806451612903, 0.052083333333333336, 0.10416666666666667, 0.06315789473684211, 0.10476190476190476, 0.056179775280898875, 0.11904761904761904, 0.023809523809523808, 0.061224489795918366, 0.06422018348623854, 0.1, 0.03614457831325301, 0.0851063829787234, 0.033707865168539325, 0.07777777777777778, 0.05102040816326531, 0.07792207792207792, 0.10465116279069768, 0.06, 0.06666666666666667]}, "gap": -0.0012555612181291143, "replayable": true, "signal": "flat"}, "steps": [{"tool": "check_timeouts", "source": "local", "reason": "Highest estimated information gain per credit (0.93 bits).", "scores": {"check_timeouts": 0.9275, "match_flows": 0.8981, "replay_pairs": 0.2994, "trace_errors": 0.8981}, "cost": 1, "result": {"signal": "quiet", "stable": 0.0038517091959557053, "canary": 0.0016251354279523294, "summary": "Gateway timeouts affected 0.39% of stable and 0.16% of canary requests."}}, {"tool": "trace_errors", "source": "local", "reason": "Highest estimated information gain per credit (1.00 bits).", "scores": {"match_flows": 0.9986, "replay_pairs": 0.3329, "trace_errors": 0.9986}, "cost": 1, "result": {"signal": "quiet", "stable": 0.0, "canary": 0.0, "summary": "Internal errors affected 0.00% of stable and 0.00% of canary requests."}}, {"tool": "match_flows", "source": "local", "reason": "Collect the cheapest remaining check required by the evidence rules.", "scores": {"match_flows": 0.0}, "cost": 1, "result": {"signal": "aligned", "gap": -0.0033437406661587826, "interval": [-0.01708694314507295, 0.010399461812755384], "cells": [{"flow": "saved", "stable": {"n": 2069, "fail": 32, "rate": 0.015466408893185114}, "canary": {"n": 884, "fail": 7, "rate": 0.007918552036199095}}, {"flow": "guest", "stable": {"n": 2085, "fail": 259, "rate": 0.12422062350119904}, "canary": {"n": 962, "fail": 120, "rate": 0.12474012474012475}}], "summary": "Matched gap -0.33 pp. Approx. 95% interval from -1.71 pp to +1.04 pp."}}], "finding": {"code": "steady", "title": "No material change detected", "detail": "The raw gap is -0.13 pp. Matching guest and saved checkout traffic gives -0.33 pp. Neither timeouts nor application errors triggered an alert.", "action": null}, "status": "complete", "created": "2026-12-29T18:03:20+00:00", "sample": "F", "seed": 42}, "G": {"run_id": "57a3abe6b7cc4d58b646990c39a9b596", "mode": "local", "budget": 6, "spent": 0, "overview": {"stable": {"n": 119, "fail": 9, "rate": 0.07563025210084033, "trend": [0.0, 0.0, 0.375, 0.0, 0.0, 0.0, 0.25, 0.0, 0.0, 0.0, 0.16666666666666666, 0.2, 0.0, 0.16666666666666666, 0.25, 0.25, 0.0, 0.0, 0.0, 0.0]}, "canary": {"n": 61, "fail": 6, "rate": 0.09836065573770492, "trend": [0.25, 0.3333333333333333, 0.0, 0.3333333333333333, 0.0, 0.3333333333333333, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.3333333333333333, 0.0, 0.0, 0.0, 0.0, null, 0.0]}, "gap": 0.022730403636864585, "replayable": true, "signal": "flat"}, "steps": [], "finding": {"code": "hold", "title": "More evidence needed", "detail": "Collect at least 300 events per build before comparing failure rates.", "action": null}, "status": "complete", "created": "2026-12-29T18:03:20+00:00", "sample": "G", "seed": 42}, "H": {"run_id": "a6f3c3ecfb21409ab58005ed6e146166", "mode": "local", "budget": 6, "spent": 2, "overview": {"stable": {"n": 4154, "fail": 57, "rate": 0.0137217140105922, "trend": [0.00966183574879227, 0.014705882352941176, 0.014705882352941176, 0.0, 0.0, 0.009478672985781991, 0.009259259259259259, 0.013888888888888888, 0.0049504950495049506, 0.005235602094240838, 0.01904761904761905, 0.018433179723502304, 0.03398058252427184, 0.03317535545023697, 0.01904761904761905, 0.024752475247524754, 0.0, 0.004672897196261682, 0.03, 0.009523809523809525]}, "canary": {"n": 1846, "fail": 230, "rate": 0.12459371614301191, "trend": [0.06451612903225806, 0.07291666666666667, 0.15625, 0.10526315789473684, 0.2, 0.12359550561797752, 0.16666666666666666, 0.09523809523809523, 0.11224489795918367, 0.14678899082568808, 0.14444444444444443, 0.12048192771084337, 0.1595744680851064, 0.056179775280898875, 0.1111111111111111, 0.12244897959183673, 0.11688311688311688, 0.16279069767441862, 0.13, 0.1111111111111111]}, "gap": 0.11087200213241971, "replayable": true, "signal": "up"}, "steps": [{"tool": "match_flows", "source": "local", "reason": "Highest estimated information gain per credit (1.50 bits).", "scores": {"check_timeouts": 0.8113, "match_flows": 1.5, "replay_pairs": 0.3333, "trace_errors": 1.0}, "cost": 1, "result": {"signal": "thin", "summary": "A build has fewer than 60 requests in a flow. Matching would extrapolate.", "cells": [{"flow": "saved", "stable": {"n": 4154, "fail": 57, "rate": 0.0137217140105922}, "canary": {"n": 0, "fail": 0, "rate": null}}, {"flow": "guest", "stable": {"n": 0, "fail": 0, "rate": null}, "canary": {"n": 1846, "fail": 230, "rate": 0.12459371614301191}}]}}, {"tool": "trace_errors", "source": "local", "reason": "Collect the cheapest remaining check required by the evidence rules.", "scores": {"check_timeouts": 0.0, "replay_pairs": 0.0, "trace_errors": 0.0}, "cost": 1, "result": {"signal": "quiet", "stable": 0.0, "canary": 0.0, "summary": "Internal errors affected 0.00% of stable and 0.00% of canary requests."}}], "finding": {"code": "hold", "title": "More evidence needed", "detail": "The builds lack comparable traffic. Collect at least 60 requests per build in each checkout flow.", "action": null}, "status": "complete", "created": "2026-12-29T18:03:20+00:00", "sample": "H", "seed": 42}}, "samples": {"A": "Uneven traffic", "B": "Broken promotion parser", "C": "Hidden regression", "D": "Shared gateway fault", "E": "Two simultaneous faults", "F": "Clean release", "G": "Early rollout", "H": "No overlapping traffic"}};
+"use strict";
+const $ = (id) => document.getElementById(id);
+const archive = window.RECORDED_RUNS;
+const labels = {
+  match_flows: "Match checkout flows",
+  trace_errors: "Trace internal errors",
+  check_timeouts: "Check gateway timeouts",
+  replay_pairs: "Replay paired orders",
+};
+const statuses = {
+  approved: "Approved",
+  rejected: "Rejected",
+  pending: "Awaiting review",
+  complete: "Complete",
+};
+const num = (v) => v.toLocaleString("en-US");
+const pct = (v) => (v == null ? "—" : (100 * v).toFixed(2) + "%");
+const pp = (v) => (v > 0 ? "+" : "") + (v * 100).toFixed(2) + " pp";
+const esc = (v) =>
+  String(v).replace(
+    /[&<>"']/g,
+    (c) =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
+        c
+      ],
+  );
+let current,
+  config,
+  busy = false;
+
+async function request(path, body) {
+  const response = await fetch(
+    "/api/" + path,
+    body
+      ? {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        }
+      : {},
+  );
+  const output = await response.json();
+  if (!response.ok)
+    throw new Error(
+      typeof output.detail === "string"
+        ? output.detail
+        : "Check the input fields and try again.",
+    );
+  return output;
+}
+function notice(message = "", error = false) {
+  $("notice").className = error ? "error" : "";
+  $("notice").textContent = message;
+}
+async function during(action, message) {
+  if (busy) return;
+  busy = true;
+  notice(message);
+  const controls = [
+    ...document.querySelectorAll(
+      "button:not(:disabled),select:not(:disabled),input:not(:disabled)",
+    ),
+  ];
+  controls.forEach((el) => (el.disabled = true));
+  try {
+    await action();
+    notice();
+  } catch (e) {
+    notice(e.message, true);
+  } finally {
+    controls.forEach((el) => (el.disabled = false));
+    busy = false;
+    updateForm();
+  }
+}
+
+function chart(ov) {
+  const all = [...ov.stable.trend, ...ov.canary.trend].filter((v) => v != null);
+  const top = Math.max(
+    0.04,
+    (Math.ceil((Math.max(...all) * 100) / 4) * 4) / 100,
+  );
+  const x = (i) => 54 + (i / 19) * 518,
+    y = (v) => 163 - (v / top) * 147;
+  const grid = Array.from({ length: 5 }, (_, i) => {
+    const value = (top * i) / 4;
+    return `<line x1="54" x2="572" y1="${y(value)}" y2="${y(value)}" stroke="#dfe6e0" stroke-dasharray="3 3"/>
+      <text x="42" y="${y(value) + 4}" text-anchor="end">${Math.round(100 * value)}%</text>`;
+  }).join("");
+  const axis = [0, 4, 9, 14, 19]
+    .map(
+      (i) => `<text text-anchor="middle" y="187" x="${x(i)}">${i + 1}m</text>`,
+    )
+    .join("");
+  function line(build, color) {
+    const points = ov[build].trend;
+    const path = points
+      .map((v, i) =>
+        v == null
+          ? ""
+          : (points[i - 1] == null ? "M" : "L") + x(i) + "," + y(v),
+      )
+      .join(" ");
+    return (
+      `<path d="${path}" fill="none" stroke="${color}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>` +
+      points
+        .map((v, i) =>
+          v == null
+            ? ""
+            : `<circle cx="${x(i)}" cy="${y(v)}" r="${i === 19 ? 4.5 : 2.6}" fill="${color}">
+        <title>${build} · minute ${i + 1} · ${pct(v)}</title></circle>`,
+        )
+        .join("")
+    );
+  }
+  const metric = (
+    b,
+    color,
+  ) => `<div class="measure"><div class="legend"><i class="dot ${color}"></i>${b === "stable" ? "Stable" : "Canary"}</div>
+    <div class="value ${color}">${pct(ov[b].rate)}</div><small>${num(ov[b].fail)} of ${num(ov[b].n)} failed</small></div>`;
+  return `<section class="panel chart">
+    <div class="section-head"><h2>Failure rate</h2><small>${num(ov.stable.n + ov.canary.n)} orders · 20 min</small></div>
+    <div class="measures">${metric("stable", "green")}${metric("canary", "orange")}
+    <div class="measure"><div class="legend">Raw gap</div><div class="value">${pp(ov.gap)}</div><small>Canary − stable</small></div></div>
+    <svg viewBox="0 0 598 201" class="plot" role="img" aria-label="Stable and canary failure rates per minute">
+      ${grid}${axis}${line("stable", "#117760")}${line("canary", "#d16b34")}
+    </svg>
+    <div class="caption"><b>Simple 3 pp rule</b> &nbsp; ${ov.signal === "up" ? "Recommend rollback" : "Keep current traffic"}. This rule uses the unrounded raw gap.</div>
+  </section>`;
+}
+
+function breakdown(run) {
+  const matched = run.steps.find((s) => s.tool === "match_flows")?.result;
+  const pairs = run.steps.find((s) => s.tool === "replay_pairs")?.result;
+  if (!matched && !pairs) return "";
+  let body = "";
+  if (matched) {
+    const bars = ["stable", "canary"]
+      .map((b) => {
+        const share = matched.cells[1][b].n / run.overview[b].n;
+        return `<div class="stack-label"><b>${b === "stable" ? "Stable" : "Canary"}</b><span>${pct(share)} guest · ${pct(1 - share)} saved</span></div>
+      <div class="segment"><span class="${b}" style="width:${100 * share}%"></span></div>`;
+      })
+      .join("");
+    const rows = matched.cells
+      .map(
+        (r) => `<tr><td>${r.flow === "guest" ? "Guest" : "Saved"}</td>
+      ${["stable", "canary"].map((b) => `<td>${pct(r[b].rate)} <small>(${num(r[b].n)})</small></td>`).join("")}</tr>`,
+      )
+      .join("");
+    body = `<div class="section-head"><h2>Traffic mix</h2><span class="metric">${matched.gap == null ? "Insufficient overlap" : "Matched gap " + pp(matched.gap)}</span></div>
+      <div class="bars">${bars}</div><table><thead><tr><th>Flow</th><th>Stable failures (n)</th><th>Canary failures (n)</th></tr></thead><tbody>${rows}</tbody></table>
+      <div class="caption">${matched.gap == null ? esc(matched.summary) : "Matched rates weight both builds by the canary’s flow proportions. Counts in brackets are total orders."}</div>`;
+  } else {
+    body = `<div class="section-head"><h2>Paired replay</h2><span class="metric">${num(pairs.n)} pairs</span></div>
+      <div class="measures"><div class="measure"><span class="quiet">Only stable succeeded</span><div class="value orange">${num(pairs.lost)}</div></div>
+      <div class="measure"><span class="quiet">Only canary succeeded</span><div class="value green">${num(pairs.gained)}</div></div></div>
+      <p class="caption">Both builds receive each captured order and the same gateway reply. This count covers all orders, including those originally served by stable.</p>`;
+  }
+  return `<section class="panel breakdown">${body}</section>`;
+}
+function trace(run) {
+  const steps = run.steps
+    .map((s, i) => {
+      const scores = Object.entries(s.scores || {})
+        .map(
+          ([k, v]) =>
+            `<div class="pair"><span>${k}</span><span>${v.toFixed(3)}</span></div>`,
+        )
+        .join("");
+      return `<details class="step"><summary><div class="step-top"><span class="number">0${i + 1}</span>${labels[s.tool]}<span class="spacer"></span><small>${s.cost} cr</small></div>
+      <p>${esc(s.result.summary)}</p></summary>
+      <div class="detail"><div class="micro">${s.source} / ${s.tool}</div><p>${esc(s.reason)}</p>${s.constraint ? `<p>${esc(s.constraint)}</p>` : ""}${scores}
+      <p>Observation · <b>${esc(s.result.signal)}</b></p></div></details>`;
+    })
+    .join("");
+  const fallback = run.steps.find((s) => s.fallback)?.fallback;
+  return `<section class="panel trace"><div class="section-head"><h2>Agent trace</h2><small>${run.spent} / ${run.budget} credits used</small></div>
+      ${fallback ? `<p class="caption">${esc(fallback)}</p>` : ""}
+      ${steps || '<div class="caption">The sample-size check stopped this run before any tool calls.</div>'}</section>`;
+}
+function receipt(r) {
+  if (!r.ticket)
+    return "<p>Review declined. No ticket was created and traffic was unchanged.</p>";
+  const sim = r.simulation;
+  return (
+    `<p>Local ticket ${esc(r.ticket.id)} created.</p>` +
+    (sim
+      ? `<p>Rerouting the same ${num(sim.orders)} orders to stable changed simulated failures from <b>${num(sim.before)} to ${num(sim.after)}</b>. No live traffic changed.</p>`
+      : "")
+  );
+}
+function verdict(run) {
+  const f = run.finding;
+  let action = "";
+  if (f.action) {
+    let control = "";
+    if (archive)
+      control = `<details><summary>View recorded approval</summary>${receipt(run.receipt)}</details>`;
+    else if (run.status === "pending")
+      control = `<div class="actions"><button class="primary" id="approve">Approve locally</button><button class="secondary" id="reject">Reject</button></div>`;
+    else control = receipt(run.receipt);
+    action = `<div class="proposal"><div class="micro">${archive ? "Recorded proposal" : run.status === "pending" ? "Proposed action" : "Reviewed action"}</div><h3>${esc(f.action)}</h3>${control}</div>`;
+  }
+  return `<section class="verdict"><div class="section-head"><div class="eyebrow">Agent finding</div>
+    <span class="badge">${archive ? "Recorded run" : statuses[run.status]}</span></div><h2>${esc(f.title)}</h2><p>${esc(f.detail)}</p>${action}</section>`;
+}
+function render(run) {
+  current = run;
+  $("context").textContent =
+    (run.sample === "CSV"
+      ? "Imported CSV"
+      : "Case " + run.sample + " / Seed " + run.seed) +
+    " / " +
+    (run.mode === "local" ? "Local planner" : "Groq mode");
+  $("workspace").innerHTML =
+    `<div class="column">${chart(run.overview)}${breakdown(run)}</div><div class="column">${verdict(run)}${trace(run)}</div>`;
+  $("export").disabled = false;
+  $("events").hidden = !!archive;
+  $("events").href = "/api/runs/" + run.run_id + "/events";
+  $("foot").textContent =
+    (archive ? "Read-only playback" : "Single-user lab") +
+    " · " +
+    (run.sample === "CSV" ? "imported events" : "synthetic traffic");
+  for (const choice of ["approve", "reject"]) {
+    const button = $(choice);
+    if (button)
+      button.onclick = () =>
+        during(
+          async () =>
+            render(
+              await request("runs/" + run.run_id + "/decision", { choice }),
+            ),
+          "Recording decision…",
+        );
+  }
+}
+function updateForm() {
+  const imported = $("sample").value === "CSV";
+  $("seedbox").hidden = imported || !!archive;
+  $("seed").disabled = imported;
+  $("uploader").hidden = !imported;
+  $("file").required = imported;
+  $("consent").hidden = $("mode").value !== "groq";
+}
+async function runNew() {
+  const sample = $("sample").value;
+  if (archive) return render(archive.runs[sample]);
+  const body = {
+    sample,
+    seed: Number($("seed").value),
+    budget: Number($("budget").value),
+    mode: $("mode").value,
+  };
+  if (sample === "CSV") {
+    const file = $("file").files[0];
+    if (!file || file.size > 900000)
+      throw new Error("Choose a CSV under 900 KB.");
+    body.csv_text = await file.text();
+  }
+  render(await request("runs", body));
+}
+function toggleHistory(open) {
+  $("archive").hidden = !open;
+  $("work").hidden = open;
+  $("history").classList.toggle("active", open);
+  $("home").classList.toggle("active", !open);
+}
+function load(run) {
+  render(run);
+  $("sample").value = run.sample;
+  $("seed").value = run.seed ?? 42;
+  $("budget").value = run.budget;
+  $("mode").value = run.mode === "groq" && !config.groq ? "local" : run.mode;
+  updateForm();
+  toggleHistory(false);
+}
+async function historyList() {
+  const rows = await request("runs");
+  $("rows").replaceChildren();
+  for (const r of rows) {
+    const button = document.createElement("button");
+    button.className = "history";
+    button.innerHTML = `<span class="meta">${r.sample === "CSV" ? "CSV" : "Case " + r.sample + " · " + r.seed}</span>${esc(r.finding.title)}
+      <span class="spacer"></span><small>${new Date(r.created).toLocaleString()}</small><span class="badge">${statuses[r.status]}</span>`;
+    button.onclick = () =>
+      during(
+        async () => load(await request("runs/" + r.run_id)),
+        "Opening investigation…",
+      );
+    $("rows").append(button);
+  }
+  toggleHistory(true);
+}
+async function init() {
+  config = archive || (await request("config"));
+  for (const [k, v] of Object.entries(config.samples))
+    $("sample").add(new Option(k + " · " + v, k));
+  if (archive) {
+    document.body.classList.add("preview");
+    $("scope").textContent = "Read-only playback";
+    $("previewNote").hidden = false;
+    $("history").hidden = $("modebox").hidden = $("budgetbox").hidden = true;
+    $("run").textContent = "View recorded run →";
+    return load(archive.runs.A);
+  }
+  $("sample").add(new Option("Import CSV…", "CSV"));
+  $("llm").disabled = !config.groq;
+  if (!config.groq) $("llm").textContent = "Groq · key required";
+  const rows = await request("runs");
+  if (rows.length) load(await request("runs/" + rows[0].run_id));
+  else await runNew();
+}
+$("home").onclick = () => toggleHistory(false);
+$("history").onclick = () => during(historyList, "Opening history…");
+$("sample").onchange = $("mode").onchange = updateForm;
+$("controls").onsubmit = (e) => {
+  e.preventDefault();
+  during(runNew, "Investigating the checkout window…");
+};
+$("guide").onclick = () => $("help").showModal();
+$("export").onclick = () => {
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(
+    new Blob([JSON.stringify(current, null, 2)], { type: "application/json" }),
+  );
+  link.download = "canaryscope-" + current.run_id.slice(0, 10) + ".json";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 2000);
+};
+during(init, "Loading lab…");
+</script>
+</body>
+</html>
