@@ -5,9 +5,9 @@ import json
 import httpx
 import pytest
 
-from canaryscope import planner
-from canaryscope.lab import simulate
-from canaryscope.workflow import build_graph, initial
+from canarycrosscheck import planner
+from canarycrosscheck.lab import simulate
+from canarycrosscheck.workflow import build_graph, initial
 
 
 def call(name, arguments="{}"):

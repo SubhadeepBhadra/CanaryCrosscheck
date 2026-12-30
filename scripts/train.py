@@ -4,8 +4,8 @@ import json
 from collections import Counter
 from pathlib import Path
 
-from canaryscope.lab import TRAINING, overview, simulate
-from canaryscope.probes import make_tools
+from canarycrosscheck.lab import TRAINING, overview, simulate
+from canarycrosscheck.probes import make_tools
 
 
 def train():
@@ -22,5 +22,5 @@ def train():
 
 
 if __name__ == "__main__":
-    path = Path(__file__).resolve().parents[1] / "canaryscope" / "frequencies.json"
+    path = Path(__file__).resolve().parents[1] / "canarycrosscheck" / "frequencies.json"
     path.write_text(json.dumps(train(), indent=2) + "\n", encoding="utf-8")

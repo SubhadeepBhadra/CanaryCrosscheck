@@ -1,8 +1,8 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from canaryscope.api import create_app
-from canaryscope.lab import as_csv, simulate
+from canarycrosscheck.api import create_app
+from canarycrosscheck.lab import as_csv, simulate
 
 
 @pytest.fixture()

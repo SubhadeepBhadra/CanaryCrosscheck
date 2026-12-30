@@ -9,10 +9,10 @@ from statistics import mean
 
 import httpx
 
-from canaryscope.lab import CHALLENGE, simulate
-from canaryscope.planner import PROMPT, choose, groq_plan
-from canaryscope.probes import COST
-from canaryscope.workflow import build_graph, initial
+from canarycrosscheck.lab import CHALLENGE, simulate
+from canarycrosscheck.planner import PROMPT, choose, groq_plan
+from canarycrosscheck.probes import COST
+from canarycrosscheck.workflow import build_graph, initial
 from scripts.benchmark import TARGETS
 
 CASES = {**TARGETS, "I": "release", "J": "gateway", "K": "hold", "L": "compound"}

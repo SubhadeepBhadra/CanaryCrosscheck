@@ -180,6 +180,29 @@ class Service:
             return simulate(row["sample"], row["seed"])
         return parse_csv(row["csv"])
 
+    def compare(self, run_id):
+        """Re-run alternative policies without committing a run or asking a provider."""
+        prior = self.get(run_id)
+        window = self.window(run_id)
+        results = []
+        for mode in ("local", "fixed"):
+            result = (
+                prior
+                if prior["mode"] == mode
+                else build_graph(window).invoke(
+                    initial("comparison", window, prior["budget"], mode)
+                )
+            )
+            results.append(
+                {
+                    "mode": mode,
+                    "title": result["finding"]["title"],
+                    "spent": result["spent"],
+                    "path": [step["tool"] for step in result["steps"]],
+                }
+            )
+        return results
+
     def decide(self, run_id, choice):
         with REVIEW_LOCK:
             prior = self.get(run_id)

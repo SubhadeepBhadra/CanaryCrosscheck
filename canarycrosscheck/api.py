@@ -139,6 +139,13 @@ def create_app(directory=None):
         except KeyError as exc:
             raise HTTPException(404, "Run not found.") from exc
 
+    @app.post("/api/runs/{run_id}/compare")
+    def compare(run_id: str, service: Service = Depends(provide)):
+        try:
+            return service.compare(run_id)
+        except KeyError as exc:
+            raise HTTPException(404, "Run not found.") from exc
+
     @app.post("/api/runs/{run_id}/decision")
     def decide(run_id: str, body: Decision, service: Service = Depends(provide)):
         try:

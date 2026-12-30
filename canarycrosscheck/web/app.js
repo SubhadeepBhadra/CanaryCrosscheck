@@ -7,6 +7,7 @@ const labels = {
   check_timeouts: "Check gateway timeouts",
   replay_pairs: "Replay paired orders",
 };
+const planners = { local: "Adaptive", fixed: "Fixed order", groq: "Groq" };
 const statuses = {
   approved: "Approved",
   rejected: "Rejected",
@@ -205,23 +206,73 @@ function verdict(run) {
   return `<section class="verdict"><div class="section-head"><div class="eyebrow">Agent finding</div>
     <span class="badge">${archive ? "Recorded run" : statuses[run.status]}</span></div><h2>${esc(f.title)}</h2><p>${esc(f.detail)}</p>${action}</section>`;
 }
+function memory(run) {
+  if (archive) return "";
+  const cards = (run.related || [])
+    .map((m) => {
+      const clues = Object.entries(m.signals)
+        .map(([key, signal]) => labels[key] + " · " + signal)
+        .join(" / ");
+      const sim = m.simulation;
+      return `<button class="match" data-run="${esc(m.run_id)}">
+      <div class="section-head"><b>${esc(m.title)} ↗</b><small>${pp(m.gap)}</small></div>
+      <div>${esc(clues)}</div><small>${new Date(m.created).toLocaleString()}${sim ? " · Simulated failures " + num(sim.before) + " → " + num(sim.after) : ""}</small></button>`;
+    })
+    .join("");
+  return `<section class="panel breakdown"><div class="section-head"><h2>Incident memory</h2><small>${(run.related || []).length} similar</small></div>
+  ${cards || '<p class="caption">No comparable approved incident yet. Approve a proposal and rerun a similar case to compare the evidence.</p>'}
+  ${cards ? '<p class="caption">These approvals share at least two signals. Each new decision still needs its own evidence.</p>' : ""}
+  ${run.trace_id ? '<details class="caption"><summary>OpenTelemetry trace ID</summary><code>' + esc(run.trace_id) + "</code></details>" : ""}</section>`;
+}
+async function compare() {
+  const runs = await request("runs/" + current.run_id + "/compare", {});
+  $("comparison").innerHTML = `<section class="panel compare">
+    <div class="section-head"><h2>Same orders · ${current.budget} credits each</h2>
+    <button id="closeCompare" class="plain">Close ×</button></div>
+    <div class="comparison-grid">${runs
+      .map(
+        (r) => `<div>
+      <div class="eyebrow">${planners[r.mode]} · ${r.spent} credits spent</div><h3>${esc(r.title)}</h3>
+      <p class="caption">${r.path.map((k) => labels[k]).join(" → ") || "Stopped at the sample check"}</p>
+    </div>`,
+      )
+      .join("")}</div></section>`;
+  $("comparison").hidden = false;
+  $("closeCompare").onclick = () => {
+    $("comparison").hidden = true;
+  };
+}
 function render(run) {
+  $("comparison").hidden = true;
+  $("compare").hidden = !!archive;
+  $("compare").disabled = false;
   current = run;
   $("context").textContent =
     (run.sample === "CSV"
       ? "Imported CSV"
       : "Case " + run.sample + " / Seed " + run.seed) +
     " / " +
-    (run.mode === "local" ? "Local planner" : "Groq mode");
+    planners[run.mode];
   $("workspace").innerHTML =
-    `<div class="column">${chart(run.overview)}${breakdown(run)}</div><div class="column">${verdict(run)}${trace(run)}</div>`;
+    `<div class="column">${chart(run.overview)}${breakdown(run)}${memory(run)}</div><div class="column">${verdict(run)}${trace(run)}</div>`;
   $("export").disabled = false;
   $("events").hidden = !!archive;
   $("events").href = "/api/runs/" + run.run_id + "/events";
   $("foot").textContent =
-    (archive ? "Read-only playback" : config.demo ? "Temporary session" : "Single-user lab") +
+    (archive
+      ? "Read-only playback"
+      : config.demo
+        ? "Temporary session"
+        : "Single-user lab") +
     " · " +
     (run.sample === "CSV" ? "imported events" : "synthetic traffic");
+  document.querySelectorAll(".match").forEach((card) => {
+    card.onclick = () =>
+      during(
+        async () => load(await request("runs/" + card.dataset.run)),
+        "Opening reviewed case…",
+      );
+  });
   for (const choice of ["approve", "reject"]) {
     const button = $(choice);
     if (button)
@@ -306,11 +357,13 @@ async function init() {
   }
   if (config.demo) {
     $("scope").textContent = "Live sandbox";
-    $("modebox").hidden = true;
-    $("helpLive").textContent = "This live demo runs the local planner on synthetic orders. Approvals and tickets are simulated. Only your browser session can see your runs. Export any results you want to keep.";
+    $("llm").hidden = true;
+    $("helpLive").textContent =
+      "This demo compares two planners on synthetic orders. Approvals and tickets are simulated. Only your browser session can see your runs. Export any results you want to keep.";
     $("help").querySelector("h3:last-of-type").hidden = true;
     $("help").querySelector("p:last-of-type").hidden = true;
-    $("previewNote").textContent = "Synthetic orders only · Temporary history";
+    $("previewNote").textContent =
+      "Try I with 4 credits, then compare planners. Cases I–L were excluded from training.";
     $("previewNote").hidden = false;
   } else {
     $("sample").add(new Option("Import CSV…", "CSV"));
@@ -329,12 +382,14 @@ $("controls").onsubmit = (e) => {
   during(runNew, "Investigating the checkout window…");
 };
 $("guide").onclick = () => $("help").showModal();
+$("compare").onclick = () =>
+  during(compare, "Running both policies on the same orders…");
 $("export").onclick = () => {
   const link = document.createElement("a");
   link.href = URL.createObjectURL(
     new Blob([JSON.stringify(current, null, 2)], { type: "application/json" }),
   );
-  link.download = "canaryscope-" + current.run_id.slice(0, 10) + ".json";
+  link.download = "canarycrosscheck-" + current.run_id.slice(0, 10) + ".json";
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 2000);
 };

@@ -15,7 +15,7 @@ jobs:
           python-version: "3.12"
           cache: pip
       - run: python -m pip install -r requirements-dev.txt
-      - run: ruff check canaryscope scripts tests
-      - run: ruff format --check canaryscope scripts tests
+      - run: ruff check canarycrosscheck scripts tests
+      - run: ruff format --check canarycrosscheck scripts tests
       - run: python -m pytest -q
       - run: python -m scripts.benchmark --per-family 1 --out smoke.csv

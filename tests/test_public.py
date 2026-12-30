@@ -3,8 +3,8 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from canaryscope import demo
-from canaryscope.api import create_app
+from canarycrosscheck import demo
+from canarycrosscheck.api import create_app
 
 HOST = "test-canary.onrender.com"
 ORIGIN = f"https://{HOST}"

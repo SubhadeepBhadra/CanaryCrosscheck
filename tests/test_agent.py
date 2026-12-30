@@ -4,11 +4,11 @@ from concurrent.futures import ThreadPoolExecutor
 import pytest
 from langgraph.types import Command
 
-from canaryscope.lab import Event, Window, as_csv, parse_csv, simulate
-from canaryscope.planner import expected_gain
-from canaryscope.probes import make_tools
-from canaryscope.service import Conflict, Service, config
-from canaryscope.workflow import build_graph, initial
+from canarycrosscheck.lab import Event, Window, as_csv, parse_csv, simulate
+from canarycrosscheck.planner import expected_gain
+from canarycrosscheck.probes import make_tools
+from canarycrosscheck.service import Conflict, Service, config
+from canarycrosscheck.workflow import build_graph, initial
 
 
 @pytest.mark.parametrize(
@@ -130,7 +130,7 @@ def test_forbidden_planner_output_does_not_execute():
 
 
 def test_budget_reservation_changes_the_investigation():
-    from canaryscope.planner import information_plan
+    from canarycrosscheck.planner import information_plan
 
     w = simulate("B", 42)
     state = initial("test", w, budget=5)

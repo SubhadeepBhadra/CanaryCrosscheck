@@ -40,7 +40,7 @@ spec:
         - name: investigator
           image: crosscheck:lab
           imagePullPolicy: Never
-          command: ["python", "-m", "uvicorn", "canaryscope.api:create_app", "--factory", "--host", "127.0.0.1", "--port", "8000"]
+          command: ["python", "-m", "uvicorn", "canarycrosscheck.api:create_app", "--factory", "--host", "127.0.0.1", "--port", "8000"]
           env:
             - name: OTEL_EXPORTER_OTLP_TRACES_ENDPOINT
               value: http://127.0.0.1:4318/v1/traces
@@ -52,13 +52,13 @@ spec:
         - name: stable
           image: crosscheck:lab
           imagePullPolicy: Never
-          command: ["python", "-m", "uvicorn", "canaryscope.checkout:create_app", "--factory", "--host", "127.0.0.1", "--port", "8101", "--no-access-log"]
+          command: ["python", "-m", "uvicorn", "canarycrosscheck.checkout:create_app", "--factory", "--host", "127.0.0.1", "--port", "8101", "--no-access-log"]
           env:
             - {name: CHECKOUT_BUILD, value: stable}
         - name: candidate
           image: crosscheck:lab
           imagePullPolicy: Never
-          command: ["python", "-m", "uvicorn", "canaryscope.checkout:create_app", "--factory", "--host", "127.0.0.1", "--port", "8102", "--no-access-log"]
+          command: ["python", "-m", "uvicorn", "canarycrosscheck.checkout:create_app", "--factory", "--host", "127.0.0.1", "--port", "8102", "--no-access-log"]
           env:
             - {name: CHECKOUT_BUILD, value: canary}
         - name: prometheus

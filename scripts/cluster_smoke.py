@@ -5,7 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 import httpx
 
-from canaryscope.lab import Window, as_csv
+from canarycrosscheck.lab import Window, as_csv
 from scripts.capture import delta, snapshot
 
 
@@ -36,18 +36,23 @@ def exercise(app, prom, jaeger, clients):
             reply.raise_for_status()
 
     before = wait(lambda: snapshot(prom))
-    with ThreadPoolExecutor(max_workers=2) as pool:
-        list(pool.map(send, [(0, 150), (1, 450)]))
+    for expected_count, expected_code in [(1200, "hold"), (2400, "mix")]:
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            list(pool.map(send, [(0, 150), (1, 450)]))
 
-    def captured():
-        now = snapshot(prom)
-        rows = delta(before, now, 0)
-        return rows if len(rows) == 1200 else None
+        def captured():
+            now = snapshot(prom)
+            rows = delta(before, now, 0)
+            return rows if len(rows) == expected_count else None
 
-    events = wait(captured)
-    run = app.post("/api/runs", json={"csv_text": as_csv(Window(events))}).raise_for_status().json()
-    print("Prometheus input", len(events), "events", run["finding"]["title"], flush=True)
-    assert run["finding"]["code"] == "mix" and not run["overview"]["replayable"]
+        events = wait(captured)
+        run = (
+            app.post("/api/runs", json={"csv_text": as_csv(Window(events))})
+            .raise_for_status()
+            .json()
+        )
+        print("Prometheus input", len(events), "events", run["finding"]["title"], flush=True)
+        assert run["finding"]["code"] == expected_code and not run["overview"]["replayable"]
     incident = app.post("/api/runs", json={"sample": "I", "budget": 4}).raise_for_status().json()
     assert incident["status"] == "pending" and incident["finding"]["code"] == "release"
     receipt = (

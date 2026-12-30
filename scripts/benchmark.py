@@ -6,9 +6,9 @@ import json
 from pathlib import Path
 from statistics import mean
 
-from canaryscope.lab import simulate
-from canaryscope.planner import choose, information_plan
-from canaryscope.workflow import build_graph, initial
+from canarycrosscheck.lab import simulate
+from canarycrosscheck.planner import choose, information_plan
+from canarycrosscheck.workflow import build_graph, initial
 
 TARGETS = {
     "A": "mix",

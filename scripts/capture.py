@@ -9,7 +9,7 @@ from pathlib import Path
 
 import httpx
 
-from canaryscope.lab import BUILDS, FLOWS, MAX_ROWS, OUTCOMES, Event, Window, as_csv
+from canarycrosscheck.lab import BUILDS, FLOWS, MAX_ROWS, OUTCOMES, Event, Window, as_csv
 
 QUERY = '{job="checkout",__name__=~"checkout_attempts_total|checkout_start_seconds"}'
 KEYS = set(product(BUILDS, FLOWS, OUTCOMES))

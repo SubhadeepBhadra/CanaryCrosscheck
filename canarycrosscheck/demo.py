@@ -10,7 +10,7 @@ from fastapi import HTTPException, Request, Response
 
 from .service import Service
 
-COOKIE = "__Host-canaryscope"
+COOKIE = "__Host-canarycrosscheck"
 LIFETIME = 60 * 60
 MAX_SESSIONS = 48
 MAX_RUNS = 30

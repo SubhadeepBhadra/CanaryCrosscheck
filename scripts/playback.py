@@ -1,12 +1,12 @@
-"""Build an offline, read-only HTML viewer from eight genuine local executions."""
+"""Build an offline, read-only HTML viewer from twelve genuine local executions."""
 
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from canaryscope.api import WEB
-from canaryscope.lab import CASES
-from canaryscope.service import Service
+from canarycrosscheck.api import WEB
+from canarycrosscheck.lab import CASES
+from canarycrosscheck.service import Service
 
 
 def capture():

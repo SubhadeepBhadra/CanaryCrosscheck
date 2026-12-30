@@ -1,5 +1,5 @@
 *
-!canaryscope/
-!canaryscope/**
+!canarycrosscheck/
+!canarycrosscheck/**
 !requirements.txt
 **/__pycache__

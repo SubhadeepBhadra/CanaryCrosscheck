@@ -3,7 +3,7 @@
 import os
 from tempfile import TemporaryDirectory
 
-from canaryscope.service import Service
+from canarycrosscheck.service import Service
 
 
 def main():
