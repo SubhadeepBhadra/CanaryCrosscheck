@@ -6,6 +6,16 @@ A checkout release starts rejecting valid promotions. The dashboard counts them 
 
 CanaryCrosscheck uses LangGraph to choose a diagnostic tool, observe its result and decide whether to keep investigating. Four read-only LangChain tools compare traffic, inspect errors, localize gateway outages and replay identical orders. A separate verifier checks the evidence and a person reviews any proposed action. The app only simulates traffic changes.
 
+## Run a live Groq investigation privately
+
+On Windows with Python 3.12 installed, extract this branch into a private folder and double-click **Run-Groq.bat**. On macOS or Linux, install the dependencies as described below and run `python -m scripts.groq_demo` in a terminal from the project root.
+
+1. At the hidden prompt, paste the key you saved when creating it in [GroqCloud](https://console.groq.com/keys). Press Enter. No characters should appear. The launcher stops if it cannot hide input.
+2. The launcher verifies access to the configured model with Groq. It saves the verified key in the project root's `.env` and reuses it on subsequent launches. The file is plaintext. Git and the Docker build exclude it. Keep the folder private and never share or zip your working copy with that file inside.
+3. The launcher runs case I with seed 42 and six credits, then opens the local dashboard. Check the terminal for **Verified live Groq selection for every step.** If Groq fails or selects an invalid tool, the launcher labels the local fallback. Review any proposed simulation in the dashboard. Close with Ctrl+C in the terminal.
+
+The demo sends synthetic aggregate observations and tool descriptions to Groq. Requests count toward your quota. No automatic approval or deployment takes place. For the offline experience, use **run.bat**.
+
 ## Try early rollout recovery
 
 This branch contains v3. Run it locally or download [the offline HTML recording](docs/index.html) and open it in a browser. The hosted demo still runs the earlier version.
@@ -116,7 +126,7 @@ The adaptive planner estimates information gain per credit from an empirical fre
 
 ## Optional live tool calling
 
-Set **GROQ_API_KEY** in the server environment before starting the app. Select **Groq · tool calling** in the planner menu. The default model is `llama-3.3-70b-versatile`. Set `GROQ_MODEL` to override it with a tool-capable Groq model. Keep credentials out of files and version control.
+For a session without saving a key, set **GROQ_API_KEY** in the server environment before starting the app. Select **Groq · tool calling** in the planner menu. The default model is `llama-3.3-70b-versatile`. Set `GROQ_MODEL` to override it with a tool-capable Groq model. Never publish keys or commit them to version control.
 
 In PowerShell 7, the following commands read a key without printing it and exercise the provider on synthetic cases. Activate the virtual environment first or use the full Python path above.
 
