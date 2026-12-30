@@ -35,6 +35,13 @@ def candidate(order: Order) -> str:
     return order.gateway
 
 
+def reject_legacy(order: Order) -> str:
+    # A bad eligibility rule mislabels valid orders as business declines.
+    if order.gateway == "ok" and "-" in order.promo:
+        return "declined"
+    return order.gateway
+
+
 @dataclass(frozen=True)
 class Experiment:
     name: str
@@ -43,10 +50,11 @@ class Experiment:
     handler: Callable = stable
     outage: bool = False
     size: int = 6000
+    spike: str | None = None
 
 
 # Identifiers and display names stay out of the planner's observation space.
-CASES = {
+TRAINING = {
     "A": Experiment("Uneven traffic", 0.24, 0.78, size=10000),
     "B": Experiment("Broken promotion parser", handler=candidate),
     "C": Experiment("Hidden regression", 0.84, 0.16, candidate),
@@ -56,6 +64,14 @@ CASES = {
     "G": Experiment("Early rollout", handler=candidate, size=180),
     "H": Experiment("No overlapping traffic", 0, 1),
 }
+
+CHALLENGE = {
+    "I": Experiment("Silent promotion declines", handler=reject_legacy),
+    "J": Experiment("One-minute gateway outage", spike="both"),
+    "K": Experiment("Canary-only timeout spike", spike="canary"),
+    "L": Experiment("Silent declines during an outage", handler=reject_legacy, spike="both"),
+}
+CASES = {**TRAINING, **CHALLENGE}
 
 
 @dataclass(frozen=True, slots=True)
@@ -88,16 +104,19 @@ def simulate(case: str, seed: int) -> Window:
     timeout_rate = rng.uniform(0.105, 0.18) if exp.outage else 0.003
     guest_decline = rng.uniform(0.125, 0.175)
     exposure = rng.uniform(0.26, 0.44)
+    spike_minute = rng.randrange(20) if exp.spike else None
     for i in range(exp.size):
         is_new = rng.random() < exposure
         guest = rng.random() < (exp.guest_canary if is_new else exp.guest_stable)
         promo = "IN-7" if rng.random() < promo_rate else "17"
         decline = rng.random() < (guest_decline if guest else 0.008)
-        timeout = rng.random() < timeout_rate
+        minute = i * 20 // exp.size
+        spike = minute == spike_minute and (exp.spike == "both" or is_new)
+        timeout = rng.random() < (0.55 if spike else timeout_rate)
         reply = "timeout" if timeout else ("declined" if decline else "ok")
         order = Order("guest" if guest else "saved", promo, reply)
         result = (exp.handler if is_new else stable)(order)
-        events.append(Event(i * 20 // exp.size, BUILDS[is_new], order.flow, result))
+        events.append(Event(minute, BUILDS[is_new], order.flow, result))
         orders.append(order)
     return Window(events, orders, exp.handler)
 
@@ -141,7 +160,9 @@ def as_csv(window: Window) -> str:
 def overview(window: Window) -> dict:
     stats = {}
     timeline = {b: [[0, 0] for _ in range(20)] for b in BUILDS}
+    guests = Counter()
     for e in window.events:
+        guests[e.build] += e.flow == "guest"
         cell = timeline[e.build][e.minute]
         cell[0] += e.result != "ok"
         cell[1] += 1
@@ -150,6 +171,7 @@ def overview(window: Window) -> dict:
         failed = sum(c[0] for c in cells)
         stats[b] = {
             "n": count,
+            "guest_share": guests[b] / count,
             "fail": failed,
             "rate": failed / count,
             "trend": [f / n if n else None for f, n in cells],

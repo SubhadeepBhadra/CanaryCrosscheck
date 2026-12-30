@@ -13,7 +13,7 @@ def client(tmp_path):
 
 def test_lifecycle(client):
     assert client.get("/").status_code == 200
-    assert len(client.get("/api/config").json()["samples"]) == 8
+    assert len(client.get("/api/config").json()["samples"]) == 12
     run = client.post("/api/runs", json={"sample": "B"}).json()
     path = "/api/runs/" + run["run_id"]
     assert client.get(path).json()["status"] == "pending"

@@ -15,7 +15,7 @@ TABLE = json.loads(Path(__file__).with_name("frequencies.json").read_text(encodi
 GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
 PROMPT = """Investigate a checkout rollout. Choose ONE of the supplied read-only tools.
 You will receive a new observation after each call. Spend as little as possible.
-Proving a release fault requires new internal errors, paired replay and a gateway check.
+Proving a release fault requires paired harm and a gateway check. A bug can look like a decline.
 Explaining traffic mix or clearing a release requires matching, quiet internal errors and
 a gateway check. A shared outage can coexist with a release fault. Never infer causality
 from the raw gap. Favor cheap disambiguation. All rates are proportions. Use no arguments."""
@@ -109,8 +109,46 @@ def select(state, available, client):
     return information_plan(state, available)
 
 
+def fixed(state, available):
+    for name in ("trace_errors", "check_timeouts", "match_flows", "replay_pairs"):
+        if name in available:
+            return {
+                "tool": name,
+                "source": "fixed",
+                "reason": "First eligible check in fixed order.",
+            }
+    raise ValueError("No eligible tool")
+
+
 def choose(state, available, client=httpx):
     """Preserve both evidence paths when a premature choice would rule one out."""
+    if state["mode"] == "fixed":
+        return fixed(state, available)
+    if state["mode"] == "local":
+        # At the last affordable point, preserve the only direct test of harm.
+        # A decline can hide a defect even after an error check comes back quiet.
+        seen = {step["tool"]: step["result"]["signal"] for step in state["steps"]}
+        left = state["budget"] - state["spent"]
+        proof_cost = COST["replay_pairs"] + (
+            0 if "check_timeouts" in seen else COST["check_timeouts"]
+        )
+        ov = state["overview"]
+        shift = ov["canary"]["guest_share"] - ov["stable"]["guest_share"]
+        suspect = (ov["signal"] == "up" and shift < 0.2) or (
+            shift <= -0.2 and ov["signal"] == "flat"
+        )
+        if (
+            "replay_pairs" in available
+            and left == proof_cost
+            and suspect
+            and "match_flows" not in seen
+            and seen.get("trace_errors") != "new"
+        ):
+            return {
+                "tool": "replay_pairs",
+                "source": "local",
+                "reason": "The gap looks adverse given the traffic shift. Another read would rule out paired replay and a gateway check.",
+            }
     common = {"check_timeouts", "trace_errors"} & available.keys()
     left = state["budget"] - state["spent"]
     reserve = (

@@ -4,13 +4,13 @@ import json
 from collections import Counter
 from pathlib import Path
 
-from canaryscope.lab import CASES, overview, simulate
+from canaryscope.lab import TRAINING, overview, simulate
 from canaryscope.probes import make_tools
 
 
 def train():
     table = Counter()
-    for case in CASES:
+    for case in TRAINING:
         for seed in range(12):
             window = simulate(case, seed)
             if min(overview(window)[b]["n"] for b in ("canary", "stable")) < 300:

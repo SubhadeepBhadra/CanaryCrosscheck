@@ -65,7 +65,23 @@ def make_tools(window: Window) -> dict:
     def check_timeouts() -> dict:
         """Test whether both builds see elevated payment gateway timeouts."""
         a, b = (rate(build, "timeout") for build in BUILDS)
-        if min(a, b) >= 0.06 and abs(a - b) <= 0.06:
+        # A one-minute outage is easy to miss in a 20-minute average.
+        samples = Counter((e.minute, e.build) for e in window.events)
+        failures = Counter((e.minute, e.build) for e in window.events if e.result == "timeout")
+        shared, skewed = [], []
+        for minute in range(20):
+            if min(samples[minute, bld] for bld in BUILDS) < 30:
+                continue
+            rates = [failures[minute, bld] / samples[minute, bld] for bld in BUILDS]
+            if min(rates) >= 0.25:
+                shared.append(minute + 1)
+            elif max(rates) >= 0.25 and min(rates) < 0.05:
+                skewed.append(minute + 1)
+        if skewed:
+            signal = "uneven"
+        elif shared and abs(a - b) <= 0.06:
+            signal = "shared"
+        elif min(a, b) >= 0.06 and abs(a - b) <= 0.06:
             signal = "shared"
         elif max(a, b) < 0.02:
             signal = "quiet"
@@ -75,7 +91,11 @@ def make_tools(window: Window) -> dict:
             "signal": signal,
             "stable": a,
             "canary": b,
-            "summary": f"Gateway timeouts affected {a:.2%} of stable and {b:.2%} of canary requests.",
+            "shared_minutes": shared,
+            "uneven_minutes": skewed,
+            "summary": f"Gateway timeouts affected {a:.2%} of stable and {b:.2%} of canary requests."
+            + (f" Shared spike at minute(s) {', '.join(map(str, shared))}." if shared else "")
+            + (f" Uneven spike at minute(s) {', '.join(map(str, skewed))}." if skewed else ""),
         }
 
     @tool
@@ -112,6 +132,7 @@ def make_tools(window: Window) -> dict:
             "signal": signal,
             "n": n,
             "lost": lost,
+            "new_declines": pairs["ok", "declined"],
             "gained": gained,
             "summary": f"{lost:,} of {n:,} orders succeeded only on stable. {gained:,} succeeded only on canary.",
         }

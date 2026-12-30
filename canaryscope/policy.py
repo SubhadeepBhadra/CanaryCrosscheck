@@ -20,9 +20,32 @@ def assess(state, tools):
     sig = {k: v["signal"] for k, v in seen.items()}
     app, gateway = sig.get("trace_errors"), sig.get("check_timeouts")
     match, replay = sig.get("match_flows"), sig.get("replay_pairs")
-    if app == "ambiguous" or gateway == "uneven" or replay == "conflict":
+    if gateway == "uneven":
+        return abstain(
+            "Timeouts differ across builds. Inspect routing and dependency traces before changing traffic."
+        ), []
+    if app == "ambiguous" or replay == "conflict":
         return abstain(
             "A probe found an unsupported failure pattern. Inspect individual failures before changing traffic."
+        ), []
+    if replay == "regression" and gateway:
+        p = seen["replay_pairs"]
+        proof = f"Replay broke {p['lost']:,} previously successful orders out of {p['n']:,}. "
+        if p["new_declines"]:
+            proof += f"{p['new_declines']:,} became business declines. "
+        if gateway == "shared":
+            return verdict(
+                "compound",
+                "Two faults overlap",
+                proof
+                + "Both builds also time out. A rollback would leave the gateway issue unresolved.",
+                "Revert sandbox traffic and log a gateway incident",
+            ), []
+        return verdict(
+            "release",
+            "Release regression",
+            proof + "Gateway timeouts are low.",
+            "Revert sandbox traffic to stable",
         ), []
     if app == "new":
         if "replay_pairs" not in tools:
@@ -33,33 +56,14 @@ def assess(state, tools):
             return abstain(
                 "Internal errors rose but replay did not reproduce them. Check the captured inputs."
             ), []
-        if replay == "regression" and gateway:
-            p = seen["replay_pairs"]
-            proof = f"Replay broke {p['lost']:,} previously successful orders out of {p['n']:,}. "
-            if gateway == "shared":
-                return verdict(
-                    "compound",
-                    "Two faults overlap",
-                    proof
-                    + "Both builds also time out. A rollback would leave the gateway issue unresolved.",
-                    "Revert sandbox traffic and log a gateway incident",
-                ), []
-            return verdict(
-                "release",
-                "Release regression",
-                proof + "The canary also has more internal errors. Gateway timeouts are low.",
-                "Revert sandbox traffic to stable",
-            ), []
-    if app == "quiet":
-        if replay == "regression":
-            return abstain(
-                "Replay and internal error telemetry disagree. Inspect both handlers."
-            ), []
+    if app == "quiet" and replay != "regression":
         if match == "thin":
             return abstain(
                 "The builds lack comparable traffic. Collect at least 60 requests per build in each checkout flow."
             ), []
-        if match in ("uncertain", "worse"):
+        if match == "uncertain" or (
+            match == "worse" and ("replay_pairs" not in tools or replay == "equal")
+        ):
             return abstain(
                 "The matched gap is outside the equivalence rule and internal errors do not explain it. Collect more traces."
             ), []
@@ -96,7 +100,9 @@ def assess(state, tools):
             ), []
 
     needed = set(tools) - set(seen)
-    if app == "quiet":
+    if replay == "regression":
+        needed &= {"check_timeouts"}
+    if app == "quiet" and match == "aligned":
         needed.discard("replay_pairs")
     if app == "new":
         needed.discard("match_flows")
