@@ -26,7 +26,15 @@ class Run(BaseModel):
     sample: str = "A"
     seed: int = Field(default=42, ge=0, le=999999)
     budget: int = Field(default=6, ge=1, le=6)
-    mode: Literal["local", "fixed", "groq"] = "local"
+    mode: Literal["local", "fixed", "groq", "bandit"] = "local"
+    recover: bool = False
+    confirm: bool = False
+    csv_text: str | None = Field(default=None, max_length=900_000)
+
+
+class Evidence(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    revision: int = Field(ge=0, le=1)
     csv_text: str | None = Field(default=None, max_length=900_000)
 
 
@@ -51,7 +59,7 @@ def create_app(directory=None):
 
     app = FastAPI(
         title="CanaryCrosscheck",
-        version="2.0.0",
+        version="3.0.0",
         lifespan=lifespan,
         openapi_url=None if host else "/openapi.json",
     )
@@ -121,7 +129,7 @@ def create_app(directory=None):
         if host and (body.mode == "groq" or body.csv_text is not None):
             raise HTTPException(
                 403,
-                "The public demo supports only built-in scenarios with adaptive or fixed planning.",
+                "The public demo supports only built-in scenarios with offline planning.",
             )
         if body.sample not in CASES and body.csv_text is None:
             raise HTTPException(422, "Unknown sample.")
@@ -132,6 +140,19 @@ def create_app(directory=None):
         except (ValueError, csv.Error) as exc:
             raise HTTPException(422, str(exc)) from exc
 
+    if not host:
+
+        @app.post("/api/runs/{run_id}/evidence")
+        def evidence(run_id: str, body: Evidence, service: Service = Depends(provide)):
+            try:
+                return service.advance(run_id, body.revision, body.csv_text)
+            except KeyError as exc:
+                raise HTTPException(404, "Run not found.") from exc
+            except Conflict as exc:
+                raise HTTPException(409, str(exc)) from exc
+            except (ValueError, csv.Error) as exc:
+                raise HTTPException(422, str(exc)) from exc
+
     @app.get("/api/runs/{run_id}")
     def read(run_id: str, service: Service = Depends(provide)):
         try:
@@ -140,9 +161,9 @@ def create_app(directory=None):
             raise HTTPException(404, "Run not found.") from exc
 
     @app.post("/api/runs/{run_id}/compare")
-    def compare(run_id: str, service: Service = Depends(provide)):
+    def compare(run_id: str, learned: bool = False, service: Service = Depends(provide)):
         try:
-            return service.compare(run_id)
+            return service.compare(run_id, learned)
         except KeyError as exc:
             raise HTTPException(404, "Run not found.") from exc
 

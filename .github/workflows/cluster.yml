@@ -2,8 +2,8 @@ name: Kubernetes lab
 on:
   workflow_dispatch:
   push:
-    branches: [crosscheck-v2, main]
-    paths: [deploy/**, canarycrosscheck/**, scripts/cluster_smoke.py, scripts/capture.py, Dockerfile, requirements.txt, .github/workflows/cluster.yml]
+    branches: [crosscheck-v2, crosscheck-v3, main]
+    paths: [deploy/**, canarycrosscheck/**, scripts/cluster_smoke.py, scripts/capture.py, scripts/watch.py, scripts/fault_lab.py, Dockerfile, requirements.txt, .github/workflows/cluster.yml]
 permissions:
   contents: read
 jobs:

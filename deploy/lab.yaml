@@ -33,6 +33,8 @@ spec:
     spec:
       automountServiceAccountToken: false
       volumes:
+        - name: lab-state
+          emptyDir: {}
         - name: config
           configMap:
             name: scrape-config
@@ -61,6 +63,13 @@ spec:
           command: ["python", "-m", "uvicorn", "canarycrosscheck.checkout:create_app", "--factory", "--host", "127.0.0.1", "--port", "8102", "--no-access-log"]
           env:
             - {name: CHECKOUT_BUILD, value: canary}
+          volumeMounts:
+            - {name: lab-state, mountPath: /lab-state}
+          readinessProbe:
+            exec:
+              command: ["python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8102/metrics', timeout=2)"]
+            timeoutSeconds: 4
+            periodSeconds: 5
         - name: prometheus
           image: prom/prometheus:v3.5.0
           args: ["--config.file=/etc/lab/prometheus.yml", "--storage.tsdb.path=/prometheus", "--storage.tsdb.retention.time=1h", "--web.listen-address=127.0.0.1:9090"]

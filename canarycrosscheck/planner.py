@@ -9,6 +9,7 @@ from pathlib import Path
 import httpx
 from langchain_core.utils.function_calling import convert_to_openai_tool
 
+from . import bandit
 from .probes import COST
 
 TABLE = json.loads(Path(__file__).with_name("frequencies.json").read_text(encoding="utf-8"))
@@ -122,9 +123,11 @@ def fixed(state, available):
 
 def choose(state, available, client=httpx):
     """Preserve both evidence paths when a premature choice would rule one out."""
+    if state["mode"] == "bandit":
+        return bandit.select(state, available)
     if state["mode"] == "fixed":
         return fixed(state, available)
-    if state["mode"] == "local":
+    if state["mode"] in ("local", "rules"):
         # At the last affordable point, preserve the only direct test of harm.
         # A decline can hide a defect even after an error check comes back quiet.
         seen = {step["tool"]: step["result"]["signal"] for step in state["steps"]}
@@ -146,7 +149,7 @@ def choose(state, available, client=httpx):
         ):
             return {
                 "tool": "replay_pairs",
-                "source": "local",
+                "source": state["mode"],
                 "reason": "The gap looks adverse given the traffic shift. Another read would rule out paired replay and a gateway check.",
             }
     common = {"check_timeouts", "trace_errors"} & available.keys()
@@ -158,7 +161,10 @@ def choose(state, available, client=httpx):
     )
     if reserve:
         available = {k: v for k, v in available.items() if k in common}
-    plan = select(state, available, client)
+    if state["mode"] == "rules":
+        plan = {**fixed(state, available), "source": "rules"}
+    else:
+        plan = select(state, available, client)
     if reserve:
         plan["constraint"] = (
             "Prioritize common checks. The budget cannot cover both matching and replay."

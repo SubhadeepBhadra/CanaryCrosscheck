@@ -2,20 +2,22 @@
 
 import json
 import sqlite3
+import time
 from contextlib import closing, contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
-from threading import Lock
+from threading import RLock
 from uuid import uuid4
 
 from langgraph.checkpoint.sqlite import SqliteSaver
 from langgraph.types import Command
 
+from . import recovery
 from .lab import CASES, parse_csv, simulate, stable
 from .memory import retrieve
 from .workflow import build_graph, initial
 
-REVIEW_LOCK = Lock()
+REVIEW_LOCK = RLock()
 
 
 class Conflict(Exception):
@@ -41,6 +43,8 @@ def public(state, meta):
             "receipt",
             "related",
             "trace_id",
+            "recovery",
+            "confirm",
         )
         if k in state
     }
@@ -136,14 +140,19 @@ class Service:
         result = public(state, meta)
         with closing(self.connect()) as conn, conn:
             conn.execute(
-                "UPDATE runs SET summary=? WHERE id=?", (json.dumps(result), state["run_id"])
+                "UPDATE runs SET summary=?, csv=COALESCE(?,csv) WHERE id=?",
+                (json.dumps(result), state.get("evidence_csv"), state["run_id"]),
             )
         return result
 
-    def start(self, sample, seed, budget, mode, csv_text=None):
+    def start(self, sample, seed, budget, mode, csv_text=None, recover=False, confirm=False):
+        if recover and (mode == "groq" or (csv_text is None and sample != "G")):
+            raise ValueError("Recovery supports early rollout or local CSV with offline planners.")
         if csv_text is not None:
             window = parse_csv(csv_text)
             sample, seed = "CSV", None
+        elif recover:
+            window = recovery.early(seed, 0)
         else:
             window = simulate(sample, seed)
         run_id = uuid4().hex
@@ -153,18 +162,79 @@ class Service:
                 "INSERT INTO runs VALUES (?, ?, ?, ?, ?, NULL)",
                 (run_id, meta["created"], sample, seed, csv_text),
             )
+        seed_state = initial(run_id, window, budget, mode, confirm)
+        if recover:
+            seed_state["recovery"] = {
+                "revision": 0,
+                "deadline": time.time() + recovery.TIMEOUT,
+                "history": [],
+            }
         with self.graph(window) as graph:
-            seed_state = initial(run_id, window, budget, mode)
-            if self.telemetry:
-                with self.telemetry.investigation(mode, budget) as span:
-                    state = graph.invoke(seed_state, config(run_id))
+            result = self.execute(graph, seed_state, meta, seed_state)
+        # The demo has a recorded stream ready. A live collector waits for the next scrape.
+        while result["status"] == "waiting" and sample == "G":
+            result = self.advance(run_id, result["recovery"]["revision"])
+        return result
+
+    def execute(self, graph, payload, meta, prior):
+        cfg = config(prior["run_id"])
+        if self.telemetry:
+            with self.telemetry.investigation(prior["mode"], prior["budget"]) as span:
+                state = graph.invoke(payload, cfg)
+                if state["status"] != "waiting":
                     self.telemetry.finish(span, state)
-                    meta["trace_id"] = format(span.get_span_context().trace_id, "032x")
-            else:
-                state = graph.invoke(seed_state, config(run_id))
+                meta["trace_id"] = format(span.get_span_context().trace_id, "032x")
+        else:
+            state = graph.invoke(payload, cfg)
         return self.snapshot(state, meta)
 
+    def advance(self, run_id, revision, csv_text=None):
+        with REVIEW_LOCK:
+            prior = self.read_snapshot(run_id)
+            if prior["status"] != "waiting" or revision != prior["recovery"]["revision"]:
+                raise Conflict("This evidence request is stale or already resolved.")
+            meta = {k: prior[k] for k in ("created", "sample", "seed", "trace_id") if k in prior}
+            window = self.window(run_id)
+            cfg = config(run_id)
+            with self.graph(window) as graph:
+                saved = graph.get_state(cfg)
+            # The checkpoint may be ahead if the process died before updating runs.sqlite.
+            values = saved.values
+            level = values["recovery"]["revision"]
+            if level > revision or saved.next != ("collect",):
+                if values.get("status") != "running" and saved.next in (
+                    (),
+                    ("collect",),
+                    ("review",),
+                ):
+                    return self.snapshot(values, meta)
+                if values.get("evidence_csv"):
+                    window = parse_csv(values["evidence_csv"])
+                elif prior["sample"] == "G":
+                    window = recovery.early(prior["seed"], level)
+                payload = None
+            else:
+                fresh = time.time() < prior["recovery"]["deadline"]
+                if fresh and prior["sample"] == "G":
+                    window = recovery.early(prior["seed"], revision + 1)
+                elif fresh and csv_text is not None:
+                    window = recovery.append(window, csv_text)
+                else:
+                    fresh = False
+                payload = Command(resume=fresh)
+            with self.graph(window) as graph:
+                return self.execute(graph, payload, meta, prior)
+
     def get(self, run_id):
+        prior = self.read_snapshot(run_id)
+        if prior["status"] == "waiting" and time.time() >= prior["recovery"]["deadline"]:
+            try:
+                return self.advance(run_id, prior["recovery"]["revision"])
+            except Conflict:
+                return self.read_snapshot(run_id)
+        return prior
+
+    def read_snapshot(self, run_id):
         with closing(self.connect()) as conn:
             row = conn.execute("SELECT summary FROM runs WHERE id=?", (run_id,)).fetchone()
         if not row or not row[0]:
@@ -176,21 +246,27 @@ class Service:
             row = conn.execute("SELECT * FROM runs WHERE id=?", (run_id,)).fetchone()
         if not row:
             raise KeyError(run_id)
+        if row["sample"] == "G" and row["summary"]:
+            info = json.loads(row["summary"]).get("recovery")
+            if info:
+                return recovery.early(row["seed"], info["revision"])
         if row["sample"] in CASES:
             return simulate(row["sample"], row["seed"])
         return parse_csv(row["csv"])
 
-    def compare(self, run_id):
+    def compare(self, run_id, learned=False):
         """Re-run alternative policies without committing a run or asking a provider."""
         prior = self.get(run_id)
         window = self.window(run_id)
         results = []
-        for mode in ("local", "fixed"):
+        for mode in ("local", "fixed", "bandit") if learned else ("local", "fixed"):
             result = (
                 prior
-                if prior["mode"] == mode
+                if prior["mode"] == mode and not prior.get("recovery")
                 else build_graph(window).invoke(
-                    initial("comparison", window, prior["budget"], mode)
+                    initial(
+                        "comparison", window, prior["budget"], mode, prior.get("confirm", False)
+                    )
                 )
             )
             results.append(

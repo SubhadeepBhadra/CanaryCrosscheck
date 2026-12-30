@@ -5,8 +5,8 @@ from concurrent.futures import ThreadPoolExecutor
 
 import httpx
 
-from canarycrosscheck.lab import Window, as_csv
 from scripts.capture import delta, snapshot
+from scripts.watch import submit
 
 
 def wait(check):
@@ -36,23 +36,26 @@ def exercise(app, prom, jaeger, clients):
             reply.raise_for_status()
 
     before = wait(lambda: snapshot(prom))
-    for expected_count, expected_code in [(1200, "hold"), (2400, "mix")]:
+    run = None
+    for minute, expected_code in enumerate(("hold", "mix")):
         with ThreadPoolExecutor(max_workers=2) as pool:
             list(pool.map(send, [(0, 150), (1, 450)]))
 
         def captured():
             now = snapshot(prom)
-            rows = delta(before, now, 0)
-            return rows if len(rows) == expected_count else None
+            rows = delta(before, now, minute)
+            return (now, rows) if len(rows) == 1200 else None
 
-        events = wait(captured)
-        run = (
-            app.post("/api/runs", json={"csv_text": as_csv(Window(events))})
-            .raise_for_status()
-            .json()
-        )
-        print("Prometheus input", len(events), "events", run["finding"]["title"], flush=True)
+        before, events = wait(captured)
+        prior = run
+        run = submit(app, events, prior)
         assert run["finding"]["code"] == expected_code and not run["overview"]["replayable"]
+        if prior:
+            assert run["run_id"] == prior["run_id"] and run["status"] == "pending"
+            assert run["recovery"]["revision"] == 1 and run["spent"] == prior["spent"] + 3 <= 6
+            assert run["overview"]["stable"]["n"] == run["overview"]["canary"]["n"] == 1200
+        else:
+            assert run["status"] == "waiting" and run["spent"] == 2
     incident = app.post("/api/runs", json={"sample": "I", "budget": 4}).raise_for_status().json()
     assert incident["status"] == "pending" and incident["finding"]["code"] == "release"
     receipt = (

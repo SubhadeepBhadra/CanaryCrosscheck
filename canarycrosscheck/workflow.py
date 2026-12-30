@@ -5,8 +5,8 @@ from typing import TypedDict
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import interrupt
 
-from . import planner
-from .lab import overview
+from . import planner, recovery
+from .lab import as_csv, overview
 from .policy import assess
 from .probes import COST, make_tools
 
@@ -25,12 +25,16 @@ class Investigation(TypedDict, total=False):
     choice: str
     receipt: dict
     related: list[dict]
+    confirm: bool
+    recovery: dict
+    evidence_csv: str
 
 
-def initial(run_id, window, budget=6, mode="local"):
+def initial(run_id, window, budget=6, mode="local", confirm=False):
     return Investigation(
         run_id=run_id,
         mode=mode,
+        confirm=confirm,
         budget=budget,
         overview=overview(window),
         spent=0,
@@ -49,7 +53,31 @@ def build_graph(
         status = "running"
         if finding:
             status = "pending" if finding["action"] else "complete"
-        return {"finding": finding, "available": available, "status": status}
+        update = {"finding": finding, "available": available, "status": status}
+        if finding:
+            update.update(recovery.route(state, finding, window))
+        return update
+
+    def collect(state):
+        # Service resumes this checkpoint with tools bound to the enlarged window.
+        info = state["recovery"]
+        received = interrupt({"revision": info["revision"], "request": info["request"]})
+        if not received:
+            return {
+                "status": "complete",
+                "recovery": {**info, "escalation": "No fresh evidence before collection stopped."},
+            }
+        update = {
+            "recovery": recovery.refreshed(state, window),
+            "overview": overview(window),
+            "steps": [],
+            "plan": {},
+            "finding": None,
+            "status": "running",
+        }
+        if window.orders is None:
+            update["evidence_csv"] = as_csv(window)
+        return update
 
     def plan(state):
         allowed = {n: tools[n] for n in state["available"]}
@@ -87,13 +115,18 @@ def build_graph(
         return {"receipt": receipt, "status": status}
 
     graph = StateGraph(Investigation)
-    for node in (verify, plan, probe, retrieve, review, commit):
+    for node in (verify, collect, plan, probe, retrieve, review, commit):
         graph.add_node(node.__name__, node)
     graph.add_edge(START, "verify")
     graph.add_conditional_edges(
         "verify",
         lambda state: state["status"],
-        {"running": "plan", "pending": "retrieve", "complete": "retrieve"},
+        {"running": "plan", "waiting": "collect", "pending": "retrieve", "complete": "retrieve"},
+    )
+    graph.add_conditional_edges(
+        "collect",
+        lambda state: state["status"],
+        {"running": "verify", "complete": "retrieve"},
     )
     graph.add_conditional_edges(
         "retrieve",

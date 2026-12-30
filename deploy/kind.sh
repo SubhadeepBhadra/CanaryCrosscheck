@@ -23,7 +23,12 @@ docker build -t crosscheck:lab .
 kind create cluster --name "$cluster" --wait 120s
 created=1
 kind load docker-image crosscheck:lab --name "$cluster"
+test "$(kubectl config current-context)" = "kind-$cluster"
 kubectl apply -f deploy/lab.yaml
+if [ "${1:-serve}" = test ]; then
+  kubectl set env deployment/crosscheck --containers=candidate LAB_RESTART_ONCE=1 LAB_DELAY_TIMEOUT=1
+  kubectl set env deployment/crosscheck --containers=stable LAB_DELAY_TIMEOUT=1
+fi
 if ! kubectl rollout status deployment/crosscheck --timeout=240s; then
   kubectl describe pod -l app=crosscheck
   kubectl logs deploy/crosscheck --all-containers=true --tail=30 || true
@@ -39,7 +44,18 @@ done
 grep -q "Forwarding from 127.0.0.1:8102" "$dir/forward.log"
 echo "Open http://127.0.0.1:8000 for the lab, :9090 for Prometheus and :16686 for Jaeger."
 if [ "${1:-serve}" = test ]; then
+  # Verify a real process exit and kubelet recovery before sending any orders.
+  kubectl get pods -l app=crosscheck -o json | python -c '
+import json, sys
+pods = json.load(sys.stdin)["items"]
+candidate = next(c for p in pods if not p["metadata"].get("deletionTimestamp")
+                 for c in p["status"]["containerStatuses"] if c["name"] == "candidate")
+assert candidate["restartCount"] == 1 and candidate["ready"], candidate
+assert candidate["lastState"]["terminated"]["exitCode"] == 30, candidate
+print("Candidate restarted once after controlled exit and passed readiness")
+'
   python -m scripts.cluster_smoke
+  kubectl exec -i deployment/crosscheck -c investigator -- python - < scripts/fault_lab.py
 else
   wait "$forward"
 fi
