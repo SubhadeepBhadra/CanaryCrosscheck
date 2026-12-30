@@ -42,11 +42,16 @@
       <label class="sample">Traffic window<select id="sample" required></select></label>
       <label id="seedbox">Seed<input id="seed" type="number" min="0" max="999999" value="42" required></label>
       <label id="budgetbox">Credits<select id="budget"><option>6</option><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select></label>
-      <label id="modebox">Planner<select id="mode"><option value="local">Adaptive · local</option><option value="fixed">Fixed order</option><option value="groq" id="llm">Groq · tool calling</option></select></label>
+      <label id="modebox">Planner<select id="mode"><option value="local">Adaptive · local</option><option value="bandit">Learned · bandit</option><option value="fixed">Fixed order</option><option value="groq" id="llm">Groq · tool calling</option></select></label>
       <button class="primary" id="run" type="submit">Run investigation <span aria-hidden="true">→</span></button>
+      <div id="options">
+        <label id="recoveryBox" hidden><input type="checkbox" id="recover" checked>Follow the early rollout</label>
+        <label id="confirmBox"><input type="checkbox" id="confirm">Require paired confirmation</label>
+        <small id="policyNote">Use 6 credits to check for hidden losses before clearing a release.</small>
+      </div>
       <div id="uploader" hidden><label>CSV events<input type="file" id="file" accept=".csv"></label><small>Use the four columns in the guide. Up to 20,000 events.</small></div>
       <p id="consent" hidden>Groq receives aggregate failure rates and tool summaries. The event rows stay local. API charges may apply.</p>
-      <p id="previewNote" hidden>Recorded LangGraph runs · seed 42 · 6 credits · local planner</p>
+      <p id="previewNote" hidden>Recorded runs · seed 42 · G uses the learned planner with 4 credits. Other cases use Adaptive with 6.</p>
     </form>
     <div role="status" id="notice"></div>
     <div id="comparison" hidden></div>
@@ -63,10 +68,13 @@
     <li>Start with <b>A</b>. Compare the headline gap with the matched gap. Matching gives stable the same guest and saved traffic proportions as canary.</li>
     <li>Open <b>C</b>. A small raw gap can hide a broken promotion parser. The replay tool sends each synthetic order to both handlers using the same gateway reply.</li>
     <li>Select <b>I</b> and set four credits. Compare planners to see how order affects the evidence they can afford. Approve the simulation and rerun the same case to find the previous decision.</li>
-    <li>Try <b>E</b>. Read the replay result after approval. Timeouts still affect the stable build. <b>G</b> and <b>H</b> show why the agent sometimes stops.</li>
+    <li>Try <b>G</b> with the learned planner and four credits. Watch the same investigation collect two more batches. Switch off follow-up to see the original hold.</li>
+    <li>Try <b>E</b>. Read the replay result after approval. Timeouts still affect the stable build. <b>H</b> shows why the agent sometimes stops.</li>
   </ol>
   <h3>How the agent chooses</h3>
   <p>The local planner estimates how much each check distinguishes known incident families. It divides this by cost and reserves credits for direct replay when the traffic shift suggests hidden harm. Fixed order checks errors, timeouts, traffic mix and replay in that order, skipping ineligible checks. Reads cost 1 credit, paired replay costs 3. Expand a step to inspect its scores. Evidence rules decide when to stop.</p>
+  <p>The learned planner uses average rewards from offline experiments on cases A–H. Scores are training rewards, not probabilities. An unfamiliar situation falls back to the cheapest eligible check. A separate verifier controls every decision.</p>
+  <p>Paired confirmation requires replay before accepting an apparently healthy comparison or blaming traffic mix or a shared outage. When the budget falls short the investigation holds for more evidence.</p>
   <p id="helpLive">In the Python app, approving creates a local ticket and runs a simulation when relevant. Rejecting records only your decision. The optional Groq planner needs a server-side GROQ_API_KEY.</p>
   <h3>Bring your own events</h3>
   <p>The Python app accepts a UTF-8 CSV with the exact header <code>minute,build,flow,result</code>. Use minutes 0–19, stable or canary, saved or guest, and ok, declined, timeout or error. No live payment details. Imported events have no paired replay.</p>

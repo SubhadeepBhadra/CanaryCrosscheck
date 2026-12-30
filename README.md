@@ -1,10 +1,27 @@
 # CanaryCrosscheck
 
-[Live investigation](https://canaryscope.onrender.com/) · [Evaluation data](docs/evaluation.md) · [Architecture](docs/design.md) · [Kubernetes lab](docs/lab.md)
+[Recorded v3 demo](docs/index.html) · [New evaluation](docs/experiments.md) · [Hosted v2](https://canaryscope.onrender.com/) · [Architecture](docs/design.md) · [Kubernetes lab](docs/lab.md)
 
 A checkout release starts rejecting valid promotions. The dashboard counts them as ordinary declines. There are no exceptions to trace. With only enough time for two checks, which evidence should an investigator collect?
 
 CanaryCrosscheck uses LangGraph to choose a diagnostic tool, observe its result and decide whether to keep investigating. Four read-only LangChain tools compare traffic, inspect errors, localize gateway outages and replay identical orders. A separate verifier checks the evidence and a person reviews any proposed action. The app only simulates traffic changes.
+
+## Try early rollout recovery
+
+This branch contains v3. Run it locally or download [the offline HTML recording](docs/index.html) and open it in a browser. The hosted demo still runs the earlier version.
+
+1. Choose **G · Early rollout**, seed **42**, **4 credits**, and **Learned · bandit**. Leave **Follow the early rollout** on.
+2. Open **Evidence collection**. The same LangGraph investigation follows a deterministic stream from 180 to 540 to 1,800 orders. Earlier observations stay in its history.
+3. Open **Agent trace**. Replay finds 173 orders that would fail only on the new build. The next check rules out a shared timeout. **Compare planners** shows why the fixed priority runs out of affordable checks.
+4. Approve the simulation. Only a subset of those 173 orders went to the canary. Moving that subset back to stable reduces simulated failures from 167 to 126.
+
+![Early rollout investigation with three planners, evidence collection and learned scores](docs/recovery.png)
+
+## What changed in v3?
+
+The learned planner scores eligible checks using past outcomes from offline training. The verifier still controls the finding. In a separate validation set, **Require paired confirmation** caught 25 cases where gains and losses on different orders hid a defect. For the learned planner it raised exact matches from 170 to 196 of 200 at six credits. At four credits, more holds lowered exact matches from 165 to 119. The other planners tied at six credits. [Read the failure analysis, model limits and raw results](docs/experiments.md).
+
+The [Kubernetes lab](docs/lab.md) now verifies a single candidate restart, delayed replies, real HTTP replay and the same investigation resuming after a second Prometheus scrape. All failure experiments use disposable fixtures.
 
 ## Try the silent failure
 
@@ -14,7 +31,7 @@ CanaryCrosscheck uses LangGraph to choose a diagnostic tool, observe its result 
 
 ![Comparison of two planners, replay evidence and an earlier approval](docs/dashboard.png)
 
-## What changed with a tighter budget?
+## Earlier benchmark on the original simulator
 
 Expected diagnoses on the same 300 synthetic windows per row, with 25 seeds for each of 12 cases. Four cases were excluded from the training table. The strongest fixed result is selected retrospectively from all 24 priorities.
 
@@ -28,7 +45,7 @@ A separate [CPU model run](docs/qwen.csv) compared Qwen2.5-0.5B-Instruct, adapti
 
 ## Public demo on Render
 
-The hosted sandbox runs the adaptive and fixed planners. Each browser gets separate temporary SQLite storage. It rejects CSV imports and hosted model requests. Prometheus and trace export are limited to the local lab. No credentials are required.
+The hosted v2 sandbox runs the adaptive and fixed planners. The learned planner and recovery controls are available locally on this branch. Each browser gets separate temporary SQLite storage. It rejects CSV imports and hosted model requests. Prometheus and trace export are limited to the local lab. No credentials are required.
 
 The service retains up to 48 browser sessions and 30 investigations per session. It clears idle sessions after one hour on the next request. Restarting the service or evicting a session clears its history. Export a run you want to keep. The free instance may need time to wake up.
 
@@ -67,7 +84,7 @@ Use seed **42** and six credits. Expand any step in **Agent trace** for its obse
 | D · Shared gateway fault | Timeouts affect both builds. A release reversal alone cannot repair the gateway. |
 | E · Two simultaneous faults | Approve the simulation. Even after the code change is removed, 1,026 checkouts fail. |
 | F · Clean release | The run finishes without an approval request. |
-| G · Early rollout | The sample-size check stops the graph without spending a credit. |
+| G · Early rollout | Turn off follow-up to stop at the sample check, or follow the seeded rollout to resume twice. |
 | H · No overlapping traffic | There are no saved orders on one side and no guest orders on the other. The agent refuses to extrapolate. |
 | I · Silent promotion declines | A valid order becomes a decline. At four credits, compare adaptive replay with fixed ordering. |
 | J · One-minute outage | Inspect the spike minute in the gateway probe. |
@@ -81,7 +98,9 @@ Use seed **42** and six credits. Expand any step in **Agent trace** for its obse
 ```mermaid
 flowchart TD
     A["Synthetic window or CSV"] --> V{"Verify evidence"}
-    V -->|"More evidence needed"| P["Select one eligible tool"]
+    V -->|"More traffic can help"| W["Pause for the next batch"]
+    W -->|"Refresh evidence within budget"| V
+    V -->|"Another check needed"| P["Select one eligible tool"]
     P --> T["Run a LangChain tool"]
     T -->|"Record result and cost"| V
     V -->|"Finding ready"| M["Retrieve reviewed incidents"]
@@ -91,7 +110,7 @@ flowchart TD
     H -->|"Human rejection"| R["Record rejection only"]
 ```
 
-The local planner estimates information gain per credit from an empirical frequency table. It changes its next query based on the observed results. The optional Groq planner selects from the same read-only tools. A separate policy verifies the evidence. The planner never receives a case name or an expected answer.
+The adaptive planner estimates information gain per credit from an empirical frequency table. It changes its next query based on the observed results. The optional Groq planner selects from the same read-only tools. A separate policy verifies the evidence. The planner never receives a case name or an expected answer.
 
 [Architecture and formulas](docs/design.md) · [Experiments and failure analysis](docs/evaluation.md) · [Sample CSV](examples/traffic.csv)
 
@@ -137,11 +156,12 @@ python -m pip install -r requirements-dev.txt
 python -m pytest -q
 python -m ruff check canarycrosscheck scripts tests
 python -m scripts.train
+python -m scripts.train_bandit
 python -m scripts.benchmark
 python -m scripts.playback
 ```
 
-Training regenerates the local frequency table. Restart the server after retraining. Playback creates a single HTML file in `docs/` using twelve new runs and recorded local approvals. It uses temporary storage. It does not read the app's history.
+Training regenerates the local frequency table and offline bandit model. Restart the server after retraining. Playback creates a single HTML file in `docs/` using twelve new runs and recorded local approvals. It uses temporary storage. It does not read the app's history.
 
 A Dockerfile is included for a local container.
 

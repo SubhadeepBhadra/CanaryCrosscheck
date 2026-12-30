@@ -11,16 +11,38 @@ python -m pip install -r requirements-dev.txt
 bash deploy/kind.sh test
 ```
 
-The test drives 2,400 actual HTTP requests with synthetic inputs. Stable receives 25% guest traffic, canary 75%. Every fifth guest checkout is declined in both handlers. No external payments are made. Prometheus scrapes the counters every two seconds.
+Test mode enables a one-shot startup failure in the candidate container. A marker on the disposable pod's emptyDir survives the process exit. The script verifies exit code 30, exactly one restart and readiness before generating traffic. The lab also enables a fixed 40 ms delay on designated timeout replies. Normal serve mode enables neither fault. The fixture has no fault-control HTTP endpoint.
+
+The first stage drives 2,400 actual HTTP requests with synthetic inputs. Stable receives 25% guest traffic, canary 75%. Every fifth guest checkout is declined in both handlers. No external payments are made. Prometheus scrapes the counters every two seconds.
 
 | Check | Expected result |
 | --- | --- |
-| 1,200 requests | The matched interval is about ±5.56 percentage points. The agent holds. |
-| 2,400 requests | The raw gap is 10 points. Matching gives a zero gap with an interval of about ±3.92 points. The agent attributes the difference to traffic mix. |
+| 1,200 requests | The matched interval is about ±5.56 percentage points. The graph pauses after spending two credits. |
+| 2,400 requests | A second batch resumes the same run. The raw gap is 10 points. Matching gives a zero gap with an interval of about ±3.92 points. The agent attributes the difference to traffic mix. |
 | Separate replayable case I | Approval reduces simulated failures. The next run retrieves the approved report. |
 | Observability | Prometheus sees the diagnosis counter. Jaeger returns the investigation and both child spans under the same trace ID. |
 
-Prometheus counters cannot reconstruct the original promotion code or gateway response. The first two checks run in CSV mode and cannot propose a rollback. The replay check uses the simulator in a separate request.
+Prometheus counters cannot reconstruct the original promotion code or gateway response. The first two checks use CSV mode and cannot propose a rollback. The approval and recall checks use a separate seeded incident.
+
+## Paired HTTP replay
+
+After the smoke test, the script runs [a second experiment](../scripts/fault_lab.py) inside the investigator container. It retains synthetic inputs and frozen gateway replies. Only when the planner buys replay does the tool send each input to both HTTP services. Labels stay in the test driver. No human decision is submitted for these experiments.
+
+| Fault | Check |
+| --- | --- |
+| Invalid legacy campaign IDs | Replay detects 90 losses among 720 orders and waits for review. |
+| Delayed timeout replies on one side | A hold prevents a traffic change. |
+| Delayed timeout replies on both sides | The investigation identifies a shared gateway issue. |
+
+A designated timeout is a delayed fixture response carrying a timeout outcome. The test checks actual elapsed time. It does not disconnect a real network or call a payment service. The startup restart is verified by the cluster driver independently of the checkout agent.
+
+## Follow a live observation
+
+While both fixtures are receiving synthetic traffic in serve mode, run `python -m scripts.watch` from a second terminal. The collector uses only the local Prometheus and investigation ports. It samples once per minute, submits a count-only window and supplies another delta only when the verifier requests more evidence. The printed ID stays the same. Open that investigation in History to see earlier steps.
+
+For a custom local collector, start a CSV run with `recover` set to true. When status is `waiting`, POST the latest integer `revision` from the recovery object and a `csv_text` delta to `/api/runs/{run_id}/evidence`. Each new batch must contain both builds, use later minute buckets and stay inside the combined 20,000-event limit. Omit the CSV to stop collection. A stale revision returns 409. The public demo has no submission endpoint.
+
+The graph accepts at most two additional batches within 240 seconds and retains the original credit limit. It archives previous checks and recomputes probes on the enlarged window. The local collector exits on completion or missing observations. Without an active collector the deadline is evaluated on the next read or submission. Escalation is an on-screen request for review. It sends no external notification.
 
 ## Inspect the running services
 

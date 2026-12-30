@@ -1,0 +1,498 @@
+{
+  "model_sha256": "d823936be327a6dda90c92e886fe4801cc87a260d69484aa84a7e74015f3b86b",
+  "confirm": false,
+  "first_seed": 8000,
+  "seeds": 25,
+  "targets": {
+    "stale_cache": "release",
+    "retry_key": "release",
+    "cache_and_bursts": "compound",
+    "regional_bursts": "gateway",
+    "traffic_wave": "mix",
+    "equal_builds": "steady",
+    "telemetry_loss": "hold",
+    "opposing_effects": "hold"
+  },
+  "scores": {
+    "fixed_4": {
+      "exact": {
+        "count": 99,
+        "out_of": 200,
+        "rate": 0.495
+      },
+      "false_rollback": {
+        "count": 0,
+        "out_of": 125,
+        "rate": 0.0
+      },
+      "missed_rollback": {
+        "count": 75,
+        "out_of": 75,
+        "rate": 1.0
+      },
+      "hold_precision": {
+        "count": 25,
+        "out_of": 99,
+        "rate": 0.2525
+      },
+      "hold_recall": {
+        "count": 25,
+        "out_of": 50,
+        "rate": 0.5
+      },
+      "mean_ms": 13.55,
+      "credits_per_correct": 5.051,
+      "cold_windows": 0,
+      "outcomes": {
+        "stale_cache": {
+          "hold": 25
+        },
+        "retry_key": {
+          "hold": 25
+        },
+        "cache_and_bursts": {
+          "hold": 23,
+          "gateway": 2
+        },
+        "regional_bursts": {
+          "gateway": 25
+        },
+        "traffic_wave": {
+          "mix": 24,
+          "hold": 1
+        },
+        "equal_builds": {
+          "steady": 25
+        },
+        "telemetry_loss": {
+          "hold": 25
+        },
+        "opposing_effects": {
+          "steady": 25
+        }
+      }
+    },
+    "rules_4": {
+      "exact": {
+        "count": 168,
+        "out_of": 200,
+        "rate": 0.84
+      },
+      "false_rollback": {
+        "count": 0,
+        "out_of": 125,
+        "rate": 0.0
+      },
+      "missed_rollback": {
+        "count": 6,
+        "out_of": 75,
+        "rate": 0.08
+      },
+      "hold_precision": {
+        "count": 25,
+        "out_of": 30,
+        "rate": 0.8333
+      },
+      "hold_recall": {
+        "count": 25,
+        "out_of": 50,
+        "rate": 0.5
+      },
+      "mean_ms": 13.29,
+      "credits_per_correct": 3.536,
+      "cold_windows": 0,
+      "outcomes": {
+        "stale_cache": {
+          "release": 23,
+          "hold": 2
+        },
+        "retry_key": {
+          "release": 25
+        },
+        "cache_and_bursts": {
+          "hold": 2,
+          "gateway": 2,
+          "compound": 21
+        },
+        "regional_bursts": {
+          "gateway": 25
+        },
+        "traffic_wave": {
+          "mix": 24,
+          "hold": 1
+        },
+        "equal_builds": {
+          "steady": 25
+        },
+        "telemetry_loss": {
+          "hold": 25
+        },
+        "opposing_effects": {
+          "steady": 25
+        }
+      }
+    },
+    "local_4": {
+      "exact": {
+        "count": 168,
+        "out_of": 200,
+        "rate": 0.84
+      },
+      "false_rollback": {
+        "count": 0,
+        "out_of": 125,
+        "rate": 0.0
+      },
+      "missed_rollback": {
+        "count": 6,
+        "out_of": 75,
+        "rate": 0.08
+      },
+      "hold_precision": {
+        "count": 25,
+        "out_of": 30,
+        "rate": 0.8333
+      },
+      "hold_recall": {
+        "count": 25,
+        "out_of": 50,
+        "rate": 0.5
+      },
+      "mean_ms": 14.08,
+      "credits_per_correct": 3.53,
+      "cold_windows": 0,
+      "outcomes": {
+        "stale_cache": {
+          "release": 23,
+          "hold": 2
+        },
+        "retry_key": {
+          "release": 25
+        },
+        "cache_and_bursts": {
+          "hold": 2,
+          "gateway": 2,
+          "compound": 21
+        },
+        "regional_bursts": {
+          "gateway": 25
+        },
+        "traffic_wave": {
+          "mix": 24,
+          "hold": 1
+        },
+        "equal_builds": {
+          "steady": 25
+        },
+        "telemetry_loss": {
+          "hold": 25
+        },
+        "opposing_effects": {
+          "steady": 25
+        }
+      }
+    },
+    "bandit_4": {
+      "exact": {
+        "count": 168,
+        "out_of": 200,
+        "rate": 0.84
+      },
+      "false_rollback": {
+        "count": 0,
+        "out_of": 125,
+        "rate": 0.0
+      },
+      "missed_rollback": {
+        "count": 6,
+        "out_of": 75,
+        "rate": 0.08
+      },
+      "hold_precision": {
+        "count": 25,
+        "out_of": 30,
+        "rate": 0.8333
+      },
+      "hold_recall": {
+        "count": 25,
+        "out_of": 50,
+        "rate": 0.5
+      },
+      "mean_ms": 14.8,
+      "credits_per_correct": 3.536,
+      "cold_windows": 5,
+      "outcomes": {
+        "stale_cache": {
+          "release": 23,
+          "hold": 2
+        },
+        "retry_key": {
+          "release": 25
+        },
+        "cache_and_bursts": {
+          "hold": 2,
+          "gateway": 2,
+          "compound": 21
+        },
+        "regional_bursts": {
+          "gateway": 25
+        },
+        "traffic_wave": {
+          "mix": 24,
+          "hold": 1
+        },
+        "equal_builds": {
+          "steady": 25
+        },
+        "telemetry_loss": {
+          "hold": 25
+        },
+        "opposing_effects": {
+          "steady": 25
+        }
+      }
+    },
+    "fixed_6": {
+      "exact": {
+        "count": 172,
+        "out_of": 200,
+        "rate": 0.86
+      },
+      "false_rollback": {
+        "count": 0,
+        "out_of": 125,
+        "rate": 0.0
+      },
+      "missed_rollback": {
+        "count": 2,
+        "out_of": 75,
+        "rate": 0.0267
+      },
+      "hold_precision": {
+        "count": 25,
+        "out_of": 26,
+        "rate": 0.9615
+      },
+      "hold_recall": {
+        "count": 25,
+        "out_of": 50,
+        "rate": 0.5
+      },
+      "mean_ms": 15.49,
+      "credits_per_correct": 4.18,
+      "cold_windows": 0,
+      "outcomes": {
+        "stale_cache": {
+          "release": 25
+        },
+        "retry_key": {
+          "release": 25
+        },
+        "cache_and_bursts": {
+          "compound": 23,
+          "gateway": 2
+        },
+        "regional_bursts": {
+          "gateway": 25
+        },
+        "traffic_wave": {
+          "mix": 24,
+          "hold": 1
+        },
+        "equal_builds": {
+          "steady": 25
+        },
+        "telemetry_loss": {
+          "hold": 25
+        },
+        "opposing_effects": {
+          "steady": 25
+        }
+      }
+    },
+    "rules_6": {
+      "exact": {
+        "count": 172,
+        "out_of": 200,
+        "rate": 0.86
+      },
+      "false_rollback": {
+        "count": 0,
+        "out_of": 125,
+        "rate": 0.0
+      },
+      "missed_rollback": {
+        "count": 2,
+        "out_of": 75,
+        "rate": 0.0267
+      },
+      "hold_precision": {
+        "count": 25,
+        "out_of": 26,
+        "rate": 0.9615
+      },
+      "hold_recall": {
+        "count": 25,
+        "out_of": 50,
+        "rate": 0.5
+      },
+      "mean_ms": 16.26,
+      "credits_per_correct": 4.18,
+      "cold_windows": 0,
+      "outcomes": {
+        "stale_cache": {
+          "release": 25
+        },
+        "retry_key": {
+          "release": 25
+        },
+        "cache_and_bursts": {
+          "compound": 23,
+          "gateway": 2
+        },
+        "regional_bursts": {
+          "gateway": 25
+        },
+        "traffic_wave": {
+          "mix": 24,
+          "hold": 1
+        },
+        "equal_builds": {
+          "steady": 25
+        },
+        "telemetry_loss": {
+          "hold": 25
+        },
+        "opposing_effects": {
+          "steady": 25
+        }
+      }
+    },
+    "local_6": {
+      "exact": {
+        "count": 172,
+        "out_of": 200,
+        "rate": 0.86
+      },
+      "false_rollback": {
+        "count": 0,
+        "out_of": 125,
+        "rate": 0.0
+      },
+      "missed_rollback": {
+        "count": 2,
+        "out_of": 75,
+        "rate": 0.0267
+      },
+      "hold_precision": {
+        "count": 25,
+        "out_of": 26,
+        "rate": 0.9615
+      },
+      "hold_recall": {
+        "count": 25,
+        "out_of": 50,
+        "rate": 0.5
+      },
+      "mean_ms": 16.35,
+      "credits_per_correct": 4.32,
+      "cold_windows": 0,
+      "outcomes": {
+        "stale_cache": {
+          "release": 25
+        },
+        "retry_key": {
+          "release": 25
+        },
+        "cache_and_bursts": {
+          "compound": 23,
+          "gateway": 2
+        },
+        "regional_bursts": {
+          "gateway": 25
+        },
+        "traffic_wave": {
+          "mix": 24,
+          "hold": 1
+        },
+        "equal_builds": {
+          "steady": 25
+        },
+        "telemetry_loss": {
+          "hold": 25
+        },
+        "opposing_effects": {
+          "steady": 25
+        }
+      }
+    },
+    "bandit_6": {
+      "exact": {
+        "count": 172,
+        "out_of": 200,
+        "rate": 0.86
+      },
+      "false_rollback": {
+        "count": 0,
+        "out_of": 125,
+        "rate": 0.0
+      },
+      "missed_rollback": {
+        "count": 2,
+        "out_of": 75,
+        "rate": 0.0267
+      },
+      "hold_precision": {
+        "count": 25,
+        "out_of": 26,
+        "rate": 0.9615
+      },
+      "hold_recall": {
+        "count": 25,
+        "out_of": 50,
+        "rate": 0.5
+      },
+      "mean_ms": 14.24,
+      "credits_per_correct": 3.523,
+      "cold_windows": 5,
+      "outcomes": {
+        "stale_cache": {
+          "release": 25
+        },
+        "retry_key": {
+          "release": 25
+        },
+        "cache_and_bursts": {
+          "compound": 23,
+          "gateway": 2
+        },
+        "regional_bursts": {
+          "gateway": 25
+        },
+        "traffic_wave": {
+          "mix": 24,
+          "hold": 1
+        },
+        "equal_builds": {
+          "steady": 25
+        },
+        "telemetry_loss": {
+          "hold": 25
+        },
+        "opposing_effects": {
+          "steady": 25
+        }
+      }
+    }
+  },
+  "recovery": {
+    "count": 74,
+    "out_of": 75,
+    "rate": 0.9867
+  },
+  "missing_data_holds": {
+    "count": 25,
+    "out_of": 25,
+    "rate": 1.0
+  }
+}

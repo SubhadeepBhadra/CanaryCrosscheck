@@ -7,11 +7,17 @@ const labels = {
   check_timeouts: "Check gateway timeouts",
   replay_pairs: "Replay paired orders",
 };
-const planners = { local: "Adaptive", fixed: "Fixed order", groq: "Groq" };
+const planners = {
+  local: "Adaptive",
+  bandit: "Learned · bandit",
+  fixed: "Fixed order",
+  groq: "Groq",
+};
 const statuses = {
   approved: "Approved",
   rejected: "Rejected",
   pending: "Awaiting review",
+  waiting: "Waiting for traffic",
   complete: "Complete",
 };
 const num = (v) => v.toLocaleString("en-US");
@@ -160,13 +166,31 @@ function breakdown(run) {
   }
   return `<section class="panel breakdown">${body}</section>`;
 }
+function recovery(run) {
+  const info = run.recovery;
+  if (!info) return "";
+  const rows = info.history
+    .map(
+      (h) =>
+        `<details><summary>${num(h.count)} → ${num(h.received)} orders</summary>
+    <p>${esc(h.reason)}</p><small>${h.steps.map((s) => labels[s.tool]).join(" → ") || "Sample check"} · ${h.spent} credits used so far</small></details>`,
+    )
+    .join("");
+  const waiting = run.status === "waiting";
+  return `<section class="panel recovery">
+     <div class="section-head"><h2>Evidence collection</h2><small>${info.revision} / 2 batches</small></div>
+     ${rows}
+     ${waiting ? '<p>Waiting for the local collector. The credit limit stays the same.</p><button class="plain" id="refresh">Refresh investigation</button>' : ""}
+     ${info.escalation ? "<p><b>Engineer review needed.</b> " + esc(info.escalation) + "</p>" : ""}
+     </section>`;
+}
 function trace(run) {
   const steps = run.steps
     .map((s, i) => {
       const scores = Object.entries(s.scores || {})
         .map(
           ([k, v]) =>
-            `<div class="pair"><span>${k}</span><span>${v.toFixed(3)}</span></div>`,
+            `<div class="pair"><span>${labels[k] || esc(k)}</span><span>${v.toFixed(3)}${s.support ? " · " + num(s.support[k]) + " paths" : ""}</span></div>`,
         )
         .join("");
       return `<details class="step"><summary><div class="step-top"><span class="number">0${i + 1}</span>${labels[s.tool]}<span class="spacer"></span><small>${s.cost} cr</small></div>
@@ -225,9 +249,12 @@ function memory(run) {
   ${run.trace_id ? '<details class="caption"><summary>OpenTelemetry trace ID</summary><code>' + esc(run.trace_id) + "</code></details>" : ""}</section>`;
 }
 async function compare() {
-  const runs = await request("runs/" + current.run_id + "/compare", {});
+  const runs = await request(
+    "runs/" + current.run_id + "/compare?learned=true",
+    {},
+  );
   $("comparison").innerHTML = `<section class="panel compare">
-    <div class="section-head"><h2>Same orders · ${current.budget} credits each</h2>
+    <div class="section-head"><h2>${current.recovery ? "Final window" : "Same orders"} · ${current.budget} credits each</h2>
     <button id="closeCompare" class="plain">Close ×</button></div>
     <div class="comparison-grid">${runs
       .map(
@@ -252,9 +279,16 @@ function render(run) {
       ? "Imported CSV"
       : "Case " + run.sample + " / Seed " + run.seed) +
     " / " +
-    planners[run.mode];
+    planners[run.mode] +
+    (run.confirm ? " / Paired confirmation" : "");
   $("workspace").innerHTML =
-    `<div class="column">${chart(run.overview)}${breakdown(run)}${memory(run)}</div><div class="column">${verdict(run)}${trace(run)}</div>`;
+    `<div class="column">${chart(run.overview)}${breakdown(run)}${memory(run)}</div><div class="column">${verdict(run)}${recovery(run)}${trace(run)}</div>`;
+  if ($("refresh"))
+    $("refresh").onclick = () =>
+      during(
+        async () => load(await request("runs/" + run.run_id)),
+        "Checking for more traffic…",
+      );
   $("export").disabled = false;
   $("events").hidden = !!archive;
   $("events").href = "/api/runs/" + run.run_id + "/events";
@@ -288,6 +322,13 @@ function render(run) {
 }
 function updateForm() {
   const imported = $("sample").value === "CSV";
+  $("options").hidden = !!archive || imported;
+  $("recoveryBox").hidden =
+    $("sample").value !== "G" || $("mode").value === "groq";
+  $("policyNote").textContent =
+    $("confirm").checked && Number($("budget").value) < 6
+      ? "With fewer than 6 credits, confirmation can turn an otherwise clear finding into a hold."
+      : "Use 6 credits to check for hidden losses before clearing a release.";
   $("seedbox").hidden = imported || !!archive;
   $("seed").disabled = imported;
   $("uploader").hidden = !imported;
@@ -296,12 +337,15 @@ function updateForm() {
 }
 async function runNew() {
   const sample = $("sample").value;
-  if (archive) return render(archive.runs[sample]);
+  if (archive) return load(archive.runs[sample]);
   const body = {
     sample,
     seed: Number($("seed").value),
     budget: Number($("budget").value),
     mode: $("mode").value,
+    recover:
+      sample === "G" && $("mode").value !== "groq" && $("recover").checked,
+    confirm: sample !== "CSV" && $("confirm").checked,
   };
   if (sample === "CSV") {
     const file = $("file").files[0];
@@ -322,6 +366,8 @@ function load(run) {
   $("sample").value = run.sample;
   $("seed").value = run.seed ?? 42;
   $("budget").value = run.budget;
+  $("confirm").checked = !!run.confirm;
+  $("recover").checked = run.sample !== "G" || !!run.recovery;
   $("mode").value = run.mode === "groq" && !config.groq ? "local" : run.mode;
   updateForm();
   toggleHistory(false);
@@ -353,13 +399,13 @@ async function init() {
     $("previewNote").hidden = false;
     $("history").hidden = $("modebox").hidden = $("budgetbox").hidden = true;
     $("run").textContent = "View recorded run →";
-    return load(archive.runs.A);
+    return load(archive.runs.G);
   }
   if (config.demo) {
     $("scope").textContent = "Live sandbox";
     $("llm").hidden = true;
     $("helpLive").textContent =
-      "This demo compares two planners on synthetic orders. Approvals and tickets are simulated. Only your browser session can see your runs. Export any results you want to keep.";
+      "This demo compares three planners on synthetic orders. Approvals and tickets are simulated. Only your browser session can see your runs. Export any results you want to keep.";
     $("help").querySelector("h3:last-of-type").hidden = true;
     $("help").querySelector("p:last-of-type").hidden = true;
     $("previewNote").textContent =
@@ -376,14 +422,18 @@ async function init() {
 }
 $("home").onclick = () => toggleHistory(false);
 $("history").onclick = () => during(historyList, "Opening history…");
-$("sample").onchange = $("mode").onchange = updateForm;
+$("sample").onchange =
+  $("mode").onchange =
+  $("confirm").onchange =
+  $("budget").onchange =
+    updateForm;
 $("controls").onsubmit = (e) => {
   e.preventDefault();
   during(runNew, "Investigating the checkout window…");
 };
 $("guide").onclick = () => $("help").showModal();
 $("compare").onclick = () =>
-  during(compare, "Running both policies on the same orders…");
+  during(compare, "Running all three planners on the same orders…");
 $("export").onclick = () => {
   const link = document.createElement("a");
   link.href = URL.createObjectURL(

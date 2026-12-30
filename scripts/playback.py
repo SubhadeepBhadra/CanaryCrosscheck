@@ -14,7 +14,10 @@ def capture():
     with TemporaryDirectory() as tmp:
         service = Service(tmp)
         for sample in CASES:
-            run = service.start(sample, 42, 6, "local")
+            if sample == "G":
+                run = service.start(sample, 42, 4, "bandit", recover=True)
+            else:
+                run = service.start(sample, 42, 6, "local")
             if run["status"] == "pending":
                 run = service.decide(run["run_id"], "approve")
             runs[sample] = run
