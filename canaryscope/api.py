@@ -2,18 +2,21 @@
 
 import csv
 import os
+from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Literal
 
 from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
+from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 from pydantic import BaseModel, ConfigDict, Field
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from .demo import DemoPool
 from .lab import CASES, as_csv
 from .service import Conflict, Service
+from .telemetry import Telemetry
 
 WEB = Path(__file__).with_name("web")
 
@@ -23,7 +26,7 @@ class Run(BaseModel):
     sample: str = "A"
     seed: int = Field(default=42, ge=0, le=999999)
     budget: int = Field(default=6, ge=1, le=6)
-    mode: Literal["local", "groq"] = "local"
+    mode: Literal["local", "fixed", "groq"] = "local"
     csv_text: str | None = Field(default=None, max_length=900_000)
 
 
@@ -36,13 +39,30 @@ def create_app(directory=None):
     host = os.getenv("RENDER_EXTERNAL_HOSTNAME") or os.getenv("CANARY_PUBLIC_HOST")
     if os.getenv("RENDER") == "true" and not host:
         raise RuntimeError("Render needs an external hostname for the public demo.")
+    metrics = None if host else Telemetry()
+
+    @asynccontextmanager
+    async def lifespan(app):
+        try:
+            yield
+        finally:
+            if metrics:
+                metrics.provider.shutdown()
+
     app = FastAPI(
-        title="CanaryScope", version="1.1.0", openapi_url=None if host else "/openapi.json"
+        title="CanaryCrosscheck",
+        version="2.0.0",
+        lifespan=lifespan,
+        openapi_url=None if host else "/openapi.json",
     )
     if host:
         provide = DemoPool().request_service
     else:
-        local = Service(directory or os.getenv("CANARY_DATA", "data"))
+        local = Service(directory or os.getenv("CANARY_DATA", "data"), metrics)
+
+        @app.get("/metrics", include_in_schema=False)
+        def scrape():
+            return Response(generate_latest(metrics.registry), media_type=CONTENT_TYPE_LATEST)
 
         def provide():
             return local
@@ -98,9 +118,10 @@ def create_app(directory=None):
 
     @app.post("/api/runs", status_code=201)
     def start(body: Run, service: Service = Depends(provide)):
-        if host and (body.mode != "local" or body.csv_text is not None):
+        if host and (body.mode == "groq" or body.csv_text is not None):
             raise HTTPException(
-                403, "The public demo supports only built-in scenarios and local planning."
+                403,
+                "The public demo supports only built-in scenarios with adaptive or fixed planning.",
             )
         if body.sample not in CASES and body.csv_text is None:
             raise HTTPException(422, "Unknown sample.")

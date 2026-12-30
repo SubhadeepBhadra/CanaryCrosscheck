@@ -1,0 +1,26 @@
+name: Kubernetes lab
+on:
+  workflow_dispatch:
+  push:
+    branches: [crosscheck-v2, main]
+    paths: [deploy/**, canaryscope/**, scripts/cluster_smoke.py, scripts/capture.py, Dockerfile, requirements.txt, .github/workflows/cluster.yml]
+permissions:
+  contents: read
+jobs:
+  checkout:
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Prepare disposable cluster tools
+        run: |
+          python -m pip install httpx==0.28.1
+          go install sigs.k8s.io/kind@v0.30.0
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+      - name: Test real traffic, scrape deltas, traces, approval and incident recall
+        run: bash deploy/kind.sh test

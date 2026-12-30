@@ -1,0 +1,70 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: scrape-config
+data:
+  prometheus.yml: |
+    global:
+      scrape_interval: 2s
+      scrape_timeout: 1s
+    scrape_configs:
+      - job_name: checkout
+        static_configs:
+          - targets: ["127.0.0.1:8101", "127.0.0.1:8102"]
+      - job_name: investigation
+        static_configs:
+          - targets: ["127.0.0.1:8000"]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: crosscheck
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: crosscheck
+  template:
+    metadata:
+      labels:
+        app: crosscheck
+    spec:
+      automountServiceAccountToken: false
+      volumes:
+        - name: config
+          configMap:
+            name: scrape-config
+      containers:
+        - name: investigator
+          image: crosscheck:lab
+          imagePullPolicy: Never
+          command: ["python", "-m", "uvicorn", "canaryscope.api:create_app", "--factory", "--host", "127.0.0.1", "--port", "8000"]
+          env:
+            - name: OTEL_EXPORTER_OTLP_TRACES_ENDPOINT
+              value: http://127.0.0.1:4318/v1/traces
+          readinessProbe:
+            exec:
+              command: ["python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/healthz', timeout=2)"]
+            timeoutSeconds: 4
+            periodSeconds: 10
+        - name: stable
+          image: crosscheck:lab
+          imagePullPolicy: Never
+          command: ["python", "-m", "uvicorn", "canaryscope.checkout:create_app", "--factory", "--host", "127.0.0.1", "--port", "8101", "--no-access-log"]
+          env:
+            - {name: CHECKOUT_BUILD, value: stable}
+        - name: candidate
+          image: crosscheck:lab
+          imagePullPolicy: Never
+          command: ["python", "-m", "uvicorn", "canaryscope.checkout:create_app", "--factory", "--host", "127.0.0.1", "--port", "8102", "--no-access-log"]
+          env:
+            - {name: CHECKOUT_BUILD, value: canary}
+        - name: prometheus
+          image: prom/prometheus:v3.5.0
+          args: ["--config.file=/etc/lab/prometheus.yml", "--storage.tsdb.path=/prometheus", "--storage.tsdb.retention.time=1h", "--web.listen-address=127.0.0.1:9090"]
+          volumeMounts:
+            - {name: config, mountPath: /etc/lab, readOnly: true}
+        - name: jaeger
+          image: cr.jaegertracing.io/jaegertracing/jaeger:2.14.0

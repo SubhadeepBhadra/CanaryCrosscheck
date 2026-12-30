@@ -12,6 +12,7 @@ from langgraph.checkpoint.sqlite import SqliteSaver
 from langgraph.types import Command
 
 from .lab import CASES, parse_csv, simulate, stable
+from .memory import retrieve
 from .workflow import build_graph, initial
 
 REVIEW_LOCK = Lock()
@@ -38,6 +39,8 @@ def public(state, meta):
             "finding",
             "status",
             "receipt",
+            "related",
+            "trace_id",
         )
         if k in state
     }
@@ -71,7 +74,8 @@ def receipt_for(state, window):
 
 
 class Service:
-    def __init__(self, directory):
+    def __init__(self, directory, telemetry=None):
+        self.telemetry = telemetry
         self.directory = Path(directory)
         self.directory.mkdir(parents=True, exist_ok=True)
         self.db = self.directory / "runs.sqlite"
@@ -95,7 +99,22 @@ class Service:
     def graph(self, window):
         path = self.directory / "checkpoints.sqlite"
         with closing(sqlite3.connect(path, check_same_thread=False, timeout=15)) as conn:
-            yield build_graph(window, saver=SqliteSaver(conn), record=self.record)
+            yield build_graph(
+                window,
+                saver=SqliteSaver(conn),
+                record=self.record,
+                recall=self.recall,
+                telemetry=self.telemetry,
+            )
+
+    def recall(self, state):
+        with closing(self.connect()) as conn:
+            rows = conn.execute("""
+                SELECT r.summary FROM decisions d JOIN runs r ON r.id=d.run_id
+                WHERE r.summary IS NOT NULL AND json_extract(d.receipt, '$.decision')='approve'
+                ORDER BY d.rowid DESC LIMIT 50
+            """)
+            return retrieve(state, (json.loads(row[0]) for row in rows))
 
     def record(self, state, window):
         receipt = receipt_for(state, window)
@@ -135,7 +154,14 @@ class Service:
                 (run_id, meta["created"], sample, seed, csv_text),
             )
         with self.graph(window) as graph:
-            state = graph.invoke(initial(run_id, window, budget, mode), config(run_id))
+            seed_state = initial(run_id, window, budget, mode)
+            if self.telemetry:
+                with self.telemetry.investigation(mode, budget) as span:
+                    state = graph.invoke(seed_state, config(run_id))
+                    self.telemetry.finish(span, state)
+                    meta["trace_id"] = format(span.get_span_context().trace_id, "032x")
+            else:
+                state = graph.invoke(seed_state, config(run_id))
         return self.snapshot(state, meta)
 
     def get(self, run_id):
@@ -159,7 +185,7 @@ class Service:
             prior = self.get(run_id)
             if prior["status"] != "pending":
                 raise Conflict("This investigation is no longer awaiting approval.")
-            meta = {k: prior[k] for k in ("created", "sample", "seed")}
+            meta = {k: prior[k] for k in ("created", "sample", "seed", "trace_id") if k in prior}
             with self.graph(self.window(run_id)) as graph:
                 cfg = config(run_id)
                 checkpoint = graph.get_state(cfg)

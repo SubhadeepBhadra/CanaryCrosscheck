@@ -24,6 +24,7 @@ class Investigation(TypedDict, total=False):
     status: str
     choice: str
     receipt: dict
+    related: list[dict]
 
 
 def initial(run_id, window, budget=6, mode="local"):
@@ -38,7 +39,9 @@ def initial(run_id, window, budget=6, mode="local"):
     )
 
 
-def build_graph(window, saver=None, record=None, choose=planner.choose):
+def build_graph(
+    window, saver=None, record=None, choose=planner.choose, recall=None, telemetry=None
+):
     tools = make_tools(window)
 
     def verify(state):
@@ -57,8 +60,17 @@ def build_graph(window, saver=None, record=None, choose=planner.choose):
         name = choice["tool"]
         if name not in state["available"]:
             raise ValueError("Tool not allowed by the evidence policy.")
-        step = {**choice, "cost": COST[name], "result": tools[name].invoke({})}
+        result = (
+            telemetry.run_tool(tools[name], name, COST[name])
+            if telemetry
+            else tools[name].invoke({})
+        )
+        step = {**choice, "cost": COST[name], "result": result}
         return {"steps": [*state["steps"], step], "spent": state["spent"] + COST[name]}
+
+    def retrieve(state):
+        # Advisory only. No history is available to the evidence verifier or the model.
+        return {"related": recall(state) if recall else []}
 
     def review(state):
         # LangGraph re-enters this node on resume. Keep all writes downstream.
@@ -75,13 +87,18 @@ def build_graph(window, saver=None, record=None, choose=planner.choose):
         return {"receipt": receipt, "status": status}
 
     graph = StateGraph(Investigation)
-    for node in (verify, plan, probe, review, commit):
+    for node in (verify, plan, probe, retrieve, review, commit):
         graph.add_node(node.__name__, node)
     graph.add_edge(START, "verify")
     graph.add_conditional_edges(
         "verify",
         lambda state: state["status"],
-        {"running": "plan", "pending": "review", "complete": END},
+        {"running": "plan", "pending": "retrieve", "complete": "retrieve"},
+    )
+    graph.add_conditional_edges(
+        "retrieve",
+        lambda state: state["status"],
+        {"pending": "review", "complete": END},
     )
     graph.add_edge("plan", "probe")
     graph.add_edge("probe", "verify")
