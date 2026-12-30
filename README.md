@@ -1,22 +1,38 @@
-# CanaryScope
+# CanaryCrosscheck
 
-**Should a checkout release be rolled back?** A new build can look worse simply because it serves more guest checkouts. It can also look healthy while breaking valid promotions. CanaryScope investigates both cases using a LangGraph agent, four LangChain tools and a human review step.
+[Live investigation](https://canaryscope.onrender.com/) · [Evaluation data](docs/evaluation.md) · [Architecture](docs/design.md) · [Kubernetes lab](docs/lab.md)
 
-In the first sample the failure gap falls from **+6.15 percentage points to +0.01** after matching the traffic mix. In the third sample, a raw gap of only **+1.21 points** hides a regression that breaks **627 of 6,000** paired orders.
+A checkout release starts rejecting valid promotions. The dashboard counts them as ordinary declines. There are no exceptions to trace. With only enough time for two checks, which evidence should an investigator collect?
 
-[Open the recorded cases](docs/index.html) by downloading the HTML and opening it in a browser. The viewer requires no network. The Python app below runs new investigations.
+CanaryCrosscheck uses LangGraph to choose a diagnostic tool, observe its result and decide whether to keep investigating. Four read-only LangChain tools compare traffic, inspect errors, localize gateway outages and replay identical orders. A separate verifier checks the evidence and a person reviews any proposed action. The app only simulates traffic changes.
 
-![CanaryScope reviewing 6,000 simulated checkouts and showing the result of an approved sandbox rollback](docs/dashboard.png)
+## Try the silent failure
+
+1. In the [demo](https://canaryscope.onrender.com/), choose **I · Silent promotion declines**, seed **42**, **4 credits** and **Adaptive**. Run the investigation.
+2. Click **Compare planners**. The fixed order spends three credits on cheap checks. It cannot afford a three-credit replay. Adaptive planning buys replay first and checks the gateway. On the same 6,000 orders, **633 valid checkouts fail only on the new build**.
+3. Approve the simulation. Failures fall from **578 to 418** when the orders actually assigned to the canary move to stable. Run the case again. **Incident memory** links the earlier approval and its evidence. A fresh decision is still required.
+
+![Comparison of two planners, replay evidence and an earlier approval](docs/dashboard.png)
+
+## What changed with a tighter budget?
+
+Expected diagnoses on the same 300 synthetic windows per row, with 25 seeds for each of 12 cases. Four cases were excluded from the training table. The strongest fixed result is selected retrospectively from all 24 priorities.
+
+| Credits | Fixed order in app | Best fixed order | Adaptive |
+| ---: | ---: | ---: | ---: |
+| 4 | 173 | 200 | 298 |
+| 5 | 248 | 248 | 298 |
+| 6 | 298 | 298 | 298 |
+
+A separate [CPU model run](docs/qwen.csv) compared Qwen2.5-0.5B-Instruct, adaptive and fixed selection on 24 additional windows per budget. The methods tied at six credits. [See the results, costs and two misses](docs/evaluation.md). Credits represent diagnostic weights. These experiments do not establish production accuracy or the performance of a hosted language model.
 
 ## Public demo on Render
 
-[Deploy to Render](https://render.com/deploy?repo=https://github.com/SubhadeepBhadra/CanaryScope) uses the included free web service definition. No database, credit-based model or API key is needed.
+The hosted sandbox runs the adaptive and fixed planners. Each browser gets separate temporary SQLite storage. It rejects CSV imports and hosted model requests. Prometheus and trace export are limited to the local lab. No credentials are required.
 
-The hosted app runs the graph on demand for all eight synthetic scenarios. Each browser session gets separate temporary SQLite files. The public API rejects CSV imports and hosted model requests. Select **C**, keep seed **42** and click **Run investigation**. Approve the simulation to see what happens to the 6,000 orders.
+The service retains up to 48 browser sessions and 30 investigations per session. It clears idle sessions after one hour on the next request. Restarting the service or evicting a session clears its history. Export a run you want to keep. The free instance may need time to wake up.
 
-The public demo keeps up to 48 browser sessions and allows 30 runs per session. It discards inactive sessions after an hour on the next request. History can also disappear on restart or eviction. Export a run to keep it. A free instance may take time to wake up after inactivity.
-
-Render supplies the HTTPS hostname automatically. For another HTTPS host, set `CANARY_PUBLIC_HOST` to its exact hostname and run one worker. The readiness endpoint is `/healthz`.
+Render supplies the HTTPS hostname automatically. On another HTTPS host set `CANARY_PUBLIC_HOST` to its exact hostname and use a single worker.
 
 ## Run locally
 
@@ -25,7 +41,7 @@ Use Python 3.12. On Windows, extract the project and double-click **run.bat**. T
 ```powershell
 py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m uvicorn canaryscope.api:create_app --factory
+.\.venv\Scripts\python.exe -m uvicorn canarycrosscheck.api:create_app --factory
 ```
 
 On macOS or Linux, use a terminal.
@@ -34,12 +50,12 @@ On macOS or Linux, use a terminal.
 python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
-python -m uvicorn canaryscope.api:create_app --factory
+python -m uvicorn canarycrosscheck.api:create_app --factory
 ```
 
 Open [the lab](http://127.0.0.1:8000) or [the interactive API](http://127.0.0.1:8000/docs). Stop the server with Ctrl+C. The first visit creates a local sample if history is empty. The default planner needs no key. Package installation needs an internet connection.
 
-## A two-minute walkthrough
+## Other cases to try
 
 Use seed **42** and six credits. Expand any step in **Agent trace** for its observation, planner and selection scores.
 
@@ -53,8 +69,12 @@ Use seed **42** and six credits. Expand any step in **Agent trace** for its obse
 | F · Clean release | The run finishes without an approval request. |
 | G · Early rollout | The sample-size check stops the graph without spending a credit. |
 | H · No overlapping traffic | There are no saved orders on one side and no guest orders on the other. The agent refuses to extrapolate. |
+| I · Silent promotion declines | A valid order becomes a decline. At four credits, compare adaptive replay with fixed ordering. |
+| J · One-minute outage | Inspect the spike minute in the gateway probe. |
+| K · One-sided timeouts | The agent holds because only the canary sees the spike. |
+| L · Overlapping silent faults | Replay identifies the decline bug. A shared gateway spike remains after rerouting. |
 
-**History** keeps the last 50 runs visible. Restart the server with a review pending, reopen it and reject the proposal. Decisions are stored in SQLite. An approval writes a local ticket and, where appropriate, computes a rerouting simulation. No payment, deployment or issue tracker is connected.
+**History** keeps the last 50 runs visible. Restart the server with a review pending, reopen it and reject the proposal. Decisions are stored in SQLite. An approval writes a local ticket and, where appropriate, computes a rerouting simulation. No real payments, deployments or issue trackers are changed.
 
 ## How it works
 
@@ -64,8 +84,9 @@ flowchart TD
     V -->|"More evidence needed"| P["Select one eligible tool"]
     P --> T["Run a LangChain tool"]
     T -->|"Record result and cost"| V
-    V -->|"Steady or insufficient"| S["Close with report"]
-    V -->|"Action supported"| H["Pause at SQLite checkpoint"]
+    V -->|"Finding ready"| M["Retrieve reviewed incidents"]
+    M -->|"Steady or insufficient"| S["Close with report"]
+    M -->|"Action supported"| H["Pause at SQLite checkpoint"]
     H -->|"Human approval"| C["Save local ticket and any replay result"]
     H -->|"Human rejection"| R["Record rejection only"]
 ```
@@ -83,10 +104,10 @@ In PowerShell 7, the following commands read a key without printing it and exerc
 ```powershell
 $env:GROQ_API_KEY = Read-Host "Groq API key" -MaskInput
 .\.venv\Scripts\python.exe -m scripts.live_check
-.\.venv\Scripts\python.exe -m uvicorn canaryscope.api:create_app --factory
+.\.venv\Scripts\python.exe -m uvicorn canarycrosscheck.api:create_app --factory
 ```
 
-This mode sends aggregate failure rates, costs, tool descriptions and previous numerical summaries to Groq. Provider charges may apply. A timeout or invalid tool call switches the remaining steps to local planning and marks the trace. A successful finding alone does not prove that a provider answered. Check the source of every step. The included provider tests use mocked HTTP responses.
+This mode sends aggregate failure rates, costs, tool descriptions and previous numerical summaries to Groq. Provider charges may apply. A timeout or invalid tool call switches the remaining steps to local planning and marks the trace. A successful finding alone does not prove that a provider answered. Check the source of every step. The provider unit tests use mocked HTTP responses. Run `python -m scripts.compare --llm groq --budgets 4` for an optional strict live test with your own credentials. This sends multiple requests and exits on provider failure. The included Qwen results used local CPU inference.
 
 ## Import and inspect events
 
@@ -114,23 +135,23 @@ Run the following in an activated environment. On Windows you can replace `pytho
 ```sh
 python -m pip install -r requirements-dev.txt
 python -m pytest -q
-python -m ruff check canaryscope scripts tests
+python -m ruff check canarycrosscheck scripts tests
 python -m scripts.train
 python -m scripts.benchmark
 python -m scripts.playback
 ```
 
-Training regenerates the local frequency table. Restart the server after retraining. Playback creates a single HTML file in `docs/` using eight new runs and recorded local approvals. It uses temporary storage. It does not read the app's history.
+Training regenerates the local frequency table. Restart the server after retraining. Playback creates a single HTML file in `docs/` using twelve new runs and recorded local approvals. It uses temporary storage. It does not read the app's history.
 
 A Dockerfile is included for a local container.
 
 ```sh
-docker build -t canaryscope .
-docker run --rm -p 127.0.0.1:8000:8000 -v canary-data:/data canaryscope
+docker build -t canarycrosscheck .
+docker run --rm -p 127.0.0.1:8000:8000 -v canary-data:/data canarycrosscheck
 ```
 
 ## Operating boundaries
 
 Without a public hostname, the app runs as a single-user lab. Keep this local mode on one worker and bind to loopback. There is no user authentication. Use synthetic or de-identified data only. The app retains imports, decisions and graph checkpoints under `data/` or `CANARY_DATA`. These local stores are unencrypted. Keep the same version of the simulator when resuming a run because seeded windows are reconstructed from code. Use a new data directory after changing the simulator.
 
-The benchmark measures behavior on a controlled simulator. Its rates and thresholds are illustrative. [Evaluation notes](docs/evaluation.md) document the remaining false holds, a cost-sensitive planning failure and how to reproduce both.
+To exercise the HTTP checkout handlers, Prometheus, Jaeger and checkpointed approval together, follow the [disposable Kubernetes lab](docs/lab.md). The local lab requires Docker, kind and kubectl. The live demo does not require any of these tools.

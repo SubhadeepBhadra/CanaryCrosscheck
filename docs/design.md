@@ -2,19 +2,22 @@
 
 ## What the agent decides
 
-A FastAPI request supplies either a simulator case and seed or validated event rows. The service constructs a fixed window and binds four LangChain tools to it. The LangGraph state contains the aggregate overview, budget, plan, observations, finding and eventual receipt. The planner sees observations and allowed tools. The case identifier and labels used to score the benchmark stay outside its input.
+A FastAPI request supplies either a simulator case and seed or validated event rows. The service constructs a fixed window and binds four LangChain tools to it. The LangGraph state contains the aggregate overview, budget, plan, observations, finding and eventual receipt. The planner sees observations and allowed tools. The case identifier and expected answers stay outside its input. The verifier routes a finished diagnosis through an advisory retrieval step before review or completion.
 
 The agent chooses **which observation to buy next**. A separate verifier decides whether the measured observations justify a conclusion. The human decides whether to record an action. This separates a fallible tool choice from the authority to act.
 
 | Module | Responsibility |
 | --- | --- |
-| canaryscope/lab.py | Generate orders, run the two checkout handlers, validate CSV and compute raw rates. |
-| canaryscope/probes.py | Bind four zero-argument LangChain tools to a window. Each returns a finite signal and measured values. |
-| canaryscope/planner.py | Rank eligible tools locally or ask Groq for one validated function call. |
-| canaryscope/policy.py | Apply support, effect-size, consistency and cost constraints. |
-| canaryscope/workflow.py | Compile the state graph and route between verification, planning, execution and human review. |
-| canaryscope/service.py | Manage run IDs, SQLite checkpoints, review recovery and idempotent receipts. |
-| canaryscope/api.py | Validate inputs and expose runs, decisions, events and the browser client. |
+| canarycrosscheck/lab.py | Generate orders, run the two checkout handlers, validate CSV and compute raw rates. |
+| canarycrosscheck/probes.py | Bind four zero-argument LangChain tools to a window. Each returns a finite signal and measured values. |
+| canarycrosscheck/planner.py | Rank checks by expected information, use a fixed order or ask Groq for one validated call. |
+| canarycrosscheck/policy.py | Apply support, effect-size, consistency and cost constraints. |
+| canarycrosscheck/workflow.py | Compile the state graph and route between verification, planning, execution and human review. |
+| canarycrosscheck/service.py | Manage run IDs, SQLite checkpoints, review recovery and idempotent receipts. |
+| canarycrosscheck/api.py | Validate inputs and expose runs, decisions, events and the browser client. |
+| canarycrosscheck/memory.py | Rank prior approved reports by agreement on measured signals and proximity in failure rates. |
+| canarycrosscheck/telemetry.py | Collect aggregate Prometheus counters and OpenTelemetry spans. |
+| canarycrosscheck/checkout.py | Run one version of the HTTP checkout fixture inside the cluster. |
 
 ## Why matching matters
 
@@ -29,27 +32,32 @@ For each cell use q = (failures + 1) / (n + 2) in the variance estimate only. Su
 | Probe | Cost | Signals used in the decision |
 | --- | ---: | --- |
 | match_flows | 1 | Require 60 observations in every cell. A lower bound above +1 pp is adverse. Otherwise an interval contained in ±4 pp is aligned. Other intervals remain uncertain. |
-| check_timeouts | 1 | Shared requires both timeout rates at least 6% and a difference at most 6 pp. Quiet requires both below 2%. Other patterns trigger a hold. |
+| check_timeouts | 1 | Inspect minutes with ≥30 requests per build. A spike ≥25% on one side and <5% on the other triggers a hold. A simultaneous ≥25% spike or ≥6% overall on both sides is shared if the overall gap is ≤6 pp. Otherwise both totals must be below 2% for a quiet result. All other patterns cause a hold. |
 | trace_errors | 1 | New requires stable below 1% and canary at least 2 pp higher. Quiet requires both below 1%. Other patterns trigger a hold. |
 | replay_pairs | 3 | Replay every synthetic order on both handlers. Require at least 300 pairs, at least 2% lost successes and fewer than 0.5% gained successes to signal a regression. |
 
-A regression requires new internal errors, paired harm and a gateway check. A shared timeout signal alongside the regression produces a compound finding. A traffic-mix finding requires quiet application errors, a quiet gateway, alignment, a raw gap of at least 3 pp in magnitude, a guest share shift of at least 20 pp and a reduction of at least 2 pp in absolute gap. An aligned shared timeout pattern with quiet application errors supports a gateway investigation. Read the verifier for the full precedence of these rules.
+A regression requires paired harm and a gateway check. A promotion defect can appear as a business decline even with quiet internal errors. A quiet error check therefore leaves replay available until other evidence rules it out. A shared timeout signal alongside the regression produces a compound finding. A traffic-mix finding requires quiet application errors, a quiet gateway, alignment, a raw gap of at least 3 pp in magnitude, a guest share shift of at least 20 pp and a reduction of at least 2 pp in absolute gap. An aligned shared timeout pattern with quiet application errors supports a gateway investigation. Read the verifier for the full precedence of these rules.
 
 The campaign parser in the defective version converts a promotion ID to an integer for analytics. A legacy value such as `IN-7` fails conversion. Replay holds the simulated gateway response fixed, so it isolates the difference between the two functions. The replay tool evaluates **every order twice**. An approved routing simulation changes only the allocation that actually occurred. This is why a paired loss count can exceed the reduction in simulated failures.
 
 ## Planning with a budget
 
-The training script generates a window for every case at seeds 0–11. The 12 undersized windows stop before planning. The other 84 observations become a joint frequency table over family, raw signal and tool signals. The training prior gives families equal weight. It is a property of the experiment.
+The training script generates a window for the eight original cases A–H at seeds 0–11. The 12 undersized windows stop before planning. The other 84 observations become a joint frequency table over family, raw signal and tool signals. The training prior gives families equal weight. It is a property of the experiment.
 
 1. Filter the table to rows consistent with the raw gap bucket and observed tool results.
 2. Compute entropy H of the remaining family distribution in bits.
 3. For each available tool, estimate the expected entropy after observing its possible signals. Rank by (H − expected H) / cost.
 4. Prefer cheaper tools on ties, then break ties by name. When the table has no matching row, use the cheapest remaining check.
-5. If both evidence paths are still open but the combined checks exceed the remaining budget, prioritize the shared checks first. The internal-error signal identifies whether matching or replay is needed.
+5. Before ranking, reserve the cheap common checks if both evidence paths exceed the remaining budget. The local planner makes an exception at the last opportunity to buy paired replay plus any outstanding gateway check. It takes that route if the gap is at least +3 pp with a guest share increase below 20 pp, or if a flat gap hides a guest share drop of at least 20 pp. The overview supplies aggregate routing shares. The more expensive matching tool computes within-flow failure rates and intervals. The exception applies before matching and before a new error signal has already made replay necessary.
+6. The fixed baseline takes the first eligible check in the order errors, timeouts, matching, replay. Both planners use the same cost cap and stopping rules. Changing the order can change which checks fit.
 
 A high information score means a check separates simulated families. It is neither a probability of a bug nor a guarantee of the shortest proof. The five-credit experiment tests this distinction.
 
 In provider mode the current allowlist becomes a set of function schemas. Only one known tool with an empty argument object is accepted. The server reconstructs the evidence summary on each request, ignores free-form model text, and records a local fallback on failure. Each tool may run only once. The graph allows at most four tool calls and has a separate recursion cap.
+
+## Incident memory
+
+After verification, the retrieval node reads up to 50 recently approved investigations from the same SQLite store. It requires at least two shared probe signals, agreement on every shared signal and no more than five percentage points of difference in either build’s failure rate. Silent declines are distinguished from internal errors. It ranks by the number of shared probes, then by the larger of the two rate differences, showing up to three results. The links and prior simulation outcomes are frozen in the current checkpoint. Retrieval can miss plausible incidents. Approval records are context for a reviewer and never become training labels or model input.
 
 ## Storage and recovery
 
@@ -64,6 +72,8 @@ The summary and checkpoint are separate durable writes. If commit completed but 
 | GET /api/runs | Retrieve the 50 most recent completed or paused runs |
 | GET /api/runs/{id} | Retrieve one complete trace and any receipt |
 | GET /api/runs/{id}/events | Download the original window as CSV |
+| POST /api/runs/{id}/compare | Compare adaptive and fixed planning without creating a second history record or calling a hosted model |
+| GET /metrics | Local-only counts of diagnoses, spent credits and probe latency histograms |
 | POST /api/runs/{id}/decision | Accept a single choice of approve or reject. A repeat returns HTTP 409. |
 
 ## Implementation references

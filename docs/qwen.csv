@@ -1,0 +1,217 @@
+case,split,seed,budget,planner,target,observed,spent,calls,path
+A,original,4100,4,fixed,mix,mix,3,3,trace_errors > check_timeouts > match_flows
+A,original,4100,4,local,mix,mix,3,3,trace_errors > match_flows > check_timeouts
+A,original,4100,4,qwen,mix,mix,3,3,check_timeouts > match_flows > trace_errors
+A,original,4100,5,fixed,mix,mix,3,3,trace_errors > check_timeouts > match_flows
+A,original,4100,5,local,mix,mix,3,3,trace_errors > match_flows > check_timeouts
+A,original,4100,5,qwen,mix,hold,5,3,check_timeouts > match_flows > replay_pairs
+A,original,4100,6,fixed,mix,mix,3,3,trace_errors > check_timeouts > match_flows
+A,original,4100,6,local,mix,mix,3,3,match_flows > trace_errors > check_timeouts
+A,original,4100,6,qwen,mix,mix,6,4,check_timeouts > match_flows > replay_pairs > trace_errors
+A,original,4101,4,fixed,mix,mix,3,3,trace_errors > check_timeouts > match_flows
+A,original,4101,4,local,mix,mix,3,3,trace_errors > match_flows > check_timeouts
+A,original,4101,4,qwen,mix,mix,3,3,check_timeouts > match_flows > trace_errors
+A,original,4101,5,fixed,mix,mix,3,3,trace_errors > check_timeouts > match_flows
+A,original,4101,5,local,mix,mix,3,3,trace_errors > match_flows > check_timeouts
+A,original,4101,5,qwen,mix,hold,5,3,check_timeouts > match_flows > replay_pairs
+A,original,4101,6,fixed,mix,mix,3,3,trace_errors > check_timeouts > match_flows
+A,original,4101,6,local,mix,mix,3,3,match_flows > trace_errors > check_timeouts
+A,original,4101,6,qwen,mix,mix,6,4,check_timeouts > match_flows > replay_pairs > trace_errors
+B,original,4100,4,fixed,release,hold,2,2,trace_errors > check_timeouts
+B,original,4100,4,local,release,release,4,2,replay_pairs > check_timeouts
+B,original,4100,4,qwen,release,hold,3,3,check_timeouts > match_flows > trace_errors
+B,original,4100,5,fixed,release,release,5,3,trace_errors > check_timeouts > replay_pairs
+B,original,4100,5,local,release,release,5,3,trace_errors > check_timeouts > replay_pairs
+B,original,4100,5,qwen,release,release,5,3,check_timeouts > match_flows > replay_pairs
+B,original,4100,6,fixed,release,release,5,3,trace_errors > check_timeouts > replay_pairs
+B,original,4100,6,local,release,release,6,4,match_flows > check_timeouts > trace_errors > replay_pairs
+B,original,4100,6,qwen,release,release,5,3,check_timeouts > match_flows > replay_pairs
+B,original,4101,4,fixed,release,hold,2,2,trace_errors > check_timeouts
+B,original,4101,4,local,release,release,4,2,replay_pairs > check_timeouts
+B,original,4101,4,qwen,release,hold,3,3,check_timeouts > match_flows > trace_errors
+B,original,4101,5,fixed,release,release,5,3,trace_errors > check_timeouts > replay_pairs
+B,original,4101,5,local,release,release,5,3,trace_errors > check_timeouts > replay_pairs
+B,original,4101,5,qwen,release,release,5,3,check_timeouts > match_flows > replay_pairs
+B,original,4101,6,fixed,release,release,5,3,trace_errors > check_timeouts > replay_pairs
+B,original,4101,6,local,release,release,6,4,match_flows > check_timeouts > trace_errors > replay_pairs
+B,original,4101,6,qwen,release,release,5,3,check_timeouts > match_flows > replay_pairs
+C,original,4100,4,fixed,release,hold,2,2,trace_errors > check_timeouts
+C,original,4100,4,local,release,release,4,2,replay_pairs > check_timeouts
+C,original,4100,4,qwen,release,hold,3,3,check_timeouts > match_flows > trace_errors
+C,original,4100,5,fixed,release,release,5,3,trace_errors > check_timeouts > replay_pairs
+C,original,4100,5,local,release,release,5,3,check_timeouts > trace_errors > replay_pairs
+C,original,4100,5,qwen,release,release,5,3,check_timeouts > match_flows > replay_pairs
+C,original,4100,6,fixed,release,release,5,3,trace_errors > check_timeouts > replay_pairs
+C,original,4100,6,local,release,release,5,3,check_timeouts > trace_errors > replay_pairs
+C,original,4100,6,qwen,release,release,5,3,check_timeouts > match_flows > replay_pairs
+C,original,4101,4,fixed,release,hold,2,2,trace_errors > check_timeouts
+C,original,4101,4,local,release,release,4,2,replay_pairs > check_timeouts
+C,original,4101,4,qwen,release,hold,3,3,check_timeouts > match_flows > trace_errors
+C,original,4101,5,fixed,release,release,5,3,trace_errors > check_timeouts > replay_pairs
+C,original,4101,5,local,release,release,5,3,trace_errors > check_timeouts > replay_pairs
+C,original,4101,5,qwen,release,release,5,3,check_timeouts > match_flows > replay_pairs
+C,original,4101,6,fixed,release,release,5,3,trace_errors > check_timeouts > replay_pairs
+C,original,4101,6,local,release,release,6,4,match_flows > check_timeouts > trace_errors > replay_pairs
+C,original,4101,6,qwen,release,release,5,3,check_timeouts > match_flows > replay_pairs
+D,original,4100,4,fixed,gateway,gateway,3,3,trace_errors > check_timeouts > match_flows
+D,original,4100,4,local,gateway,gateway,3,3,check_timeouts > trace_errors > match_flows
+D,original,4100,4,qwen,gateway,gateway,3,3,check_timeouts > match_flows > trace_errors
+D,original,4100,5,fixed,gateway,gateway,3,3,trace_errors > check_timeouts > match_flows
+D,original,4100,5,local,gateway,gateway,3,3,check_timeouts > trace_errors > match_flows
+D,original,4100,5,qwen,gateway,hold,5,3,check_timeouts > match_flows > replay_pairs
+D,original,4100,6,fixed,gateway,gateway,3,3,trace_errors > check_timeouts > match_flows
+D,original,4100,6,local,gateway,gateway,3,3,check_timeouts > trace_errors > match_flows
+D,original,4100,6,qwen,gateway,gateway,6,4,check_timeouts > match_flows > replay_pairs > trace_errors
+D,original,4101,4,fixed,gateway,gateway,3,3,trace_errors > check_timeouts > match_flows
+D,original,4101,4,local,gateway,gateway,3,3,check_timeouts > trace_errors > match_flows
+D,original,4101,4,qwen,gateway,gateway,3,3,check_timeouts > match_flows > trace_errors
+D,original,4101,5,fixed,gateway,gateway,3,3,trace_errors > check_timeouts > match_flows
+D,original,4101,5,local,gateway,gateway,3,3,check_timeouts > trace_errors > match_flows
+D,original,4101,5,qwen,gateway,hold,5,3,check_timeouts > match_flows > replay_pairs
+D,original,4101,6,fixed,gateway,gateway,3,3,trace_errors > check_timeouts > match_flows
+D,original,4101,6,local,gateway,gateway,3,3,check_timeouts > trace_errors > match_flows
+D,original,4101,6,qwen,gateway,gateway,6,4,check_timeouts > match_flows > replay_pairs > trace_errors
+E,original,4100,4,fixed,compound,hold,2,2,trace_errors > check_timeouts
+E,original,4100,4,local,compound,compound,4,2,replay_pairs > check_timeouts
+E,original,4100,4,qwen,compound,hold,3,3,check_timeouts > match_flows > trace_errors
+E,original,4100,5,fixed,compound,compound,5,3,trace_errors > check_timeouts > replay_pairs
+E,original,4100,5,local,compound,compound,5,3,trace_errors > check_timeouts > replay_pairs
+E,original,4100,5,qwen,compound,compound,5,3,check_timeouts > match_flows > replay_pairs
+E,original,4100,6,fixed,compound,compound,5,3,trace_errors > check_timeouts > replay_pairs
+E,original,4100,6,local,compound,compound,6,4,match_flows > check_timeouts > trace_errors > replay_pairs
+E,original,4100,6,qwen,compound,compound,5,3,check_timeouts > match_flows > replay_pairs
+E,original,4101,4,fixed,compound,hold,2,2,trace_errors > check_timeouts
+E,original,4101,4,local,compound,compound,4,2,replay_pairs > check_timeouts
+E,original,4101,4,qwen,compound,hold,3,3,check_timeouts > match_flows > trace_errors
+E,original,4101,5,fixed,compound,compound,5,3,trace_errors > check_timeouts > replay_pairs
+E,original,4101,5,local,compound,compound,5,3,trace_errors > check_timeouts > replay_pairs
+E,original,4101,5,qwen,compound,compound,5,3,check_timeouts > match_flows > replay_pairs
+E,original,4101,6,fixed,compound,compound,5,3,trace_errors > check_timeouts > replay_pairs
+E,original,4101,6,local,compound,compound,6,4,match_flows > check_timeouts > trace_errors > replay_pairs
+E,original,4101,6,qwen,compound,compound,5,3,check_timeouts > match_flows > replay_pairs
+F,original,4100,4,fixed,steady,steady,3,3,trace_errors > check_timeouts > match_flows
+F,original,4100,4,local,steady,steady,3,3,check_timeouts > trace_errors > match_flows
+F,original,4100,4,qwen,steady,steady,3,3,check_timeouts > match_flows > trace_errors
+F,original,4100,5,fixed,steady,steady,3,3,trace_errors > check_timeouts > match_flows
+F,original,4100,5,local,steady,steady,3,3,check_timeouts > trace_errors > match_flows
+F,original,4100,5,qwen,steady,hold,5,3,check_timeouts > match_flows > replay_pairs
+F,original,4100,6,fixed,steady,steady,3,3,trace_errors > check_timeouts > match_flows
+F,original,4100,6,local,steady,steady,3,3,check_timeouts > trace_errors > match_flows
+F,original,4100,6,qwen,steady,steady,6,4,check_timeouts > match_flows > replay_pairs > trace_errors
+F,original,4101,4,fixed,steady,steady,3,3,trace_errors > check_timeouts > match_flows
+F,original,4101,4,local,steady,steady,3,3,check_timeouts > trace_errors > match_flows
+F,original,4101,4,qwen,steady,steady,3,3,check_timeouts > match_flows > trace_errors
+F,original,4101,5,fixed,steady,steady,3,3,trace_errors > check_timeouts > match_flows
+F,original,4101,5,local,steady,steady,3,3,check_timeouts > trace_errors > match_flows
+F,original,4101,5,qwen,steady,hold,5,3,check_timeouts > match_flows > replay_pairs
+F,original,4101,6,fixed,steady,steady,3,3,trace_errors > check_timeouts > match_flows
+F,original,4101,6,local,steady,steady,3,3,check_timeouts > trace_errors > match_flows
+F,original,4101,6,qwen,steady,steady,6,4,check_timeouts > match_flows > replay_pairs > trace_errors
+G,original,4100,4,fixed,hold,hold,0,0,
+G,original,4100,4,local,hold,hold,0,0,
+G,original,4100,4,qwen,hold,hold,0,0,
+G,original,4100,5,fixed,hold,hold,0,0,
+G,original,4100,5,local,hold,hold,0,0,
+G,original,4100,5,qwen,hold,hold,0,0,
+G,original,4100,6,fixed,hold,hold,0,0,
+G,original,4100,6,local,hold,hold,0,0,
+G,original,4100,6,qwen,hold,hold,0,0,
+G,original,4101,4,fixed,hold,hold,0,0,
+G,original,4101,4,local,hold,hold,0,0,
+G,original,4101,4,qwen,hold,hold,0,0,
+G,original,4101,5,fixed,hold,hold,0,0,
+G,original,4101,5,local,hold,hold,0,0,
+G,original,4101,5,qwen,hold,hold,0,0,
+G,original,4101,6,fixed,hold,hold,0,0,
+G,original,4101,6,local,hold,hold,0,0,
+G,original,4101,6,qwen,hold,hold,0,0,
+H,original,4100,4,fixed,hold,hold,3,3,trace_errors > check_timeouts > match_flows
+H,original,4100,4,local,hold,hold,2,2,trace_errors > match_flows
+H,original,4100,4,qwen,hold,hold,3,3,check_timeouts > match_flows > trace_errors
+H,original,4100,5,fixed,hold,hold,3,3,trace_errors > check_timeouts > match_flows
+H,original,4100,5,local,hold,hold,2,2,trace_errors > match_flows
+H,original,4100,5,qwen,hold,hold,5,3,check_timeouts > match_flows > replay_pairs
+H,original,4100,6,fixed,hold,hold,3,3,trace_errors > check_timeouts > match_flows
+H,original,4100,6,local,hold,hold,2,2,match_flows > trace_errors
+H,original,4100,6,qwen,hold,hold,6,4,check_timeouts > match_flows > replay_pairs > trace_errors
+H,original,4101,4,fixed,hold,hold,3,3,trace_errors > check_timeouts > match_flows
+H,original,4101,4,local,hold,hold,2,2,trace_errors > match_flows
+H,original,4101,4,qwen,hold,hold,3,3,check_timeouts > match_flows > trace_errors
+H,original,4101,5,fixed,hold,hold,3,3,trace_errors > check_timeouts > match_flows
+H,original,4101,5,local,hold,hold,2,2,trace_errors > match_flows
+H,original,4101,5,qwen,hold,hold,5,3,check_timeouts > match_flows > replay_pairs
+H,original,4101,6,fixed,hold,hold,3,3,trace_errors > check_timeouts > match_flows
+H,original,4101,6,local,hold,hold,2,2,match_flows > trace_errors
+H,original,4101,6,qwen,hold,hold,6,4,check_timeouts > match_flows > replay_pairs > trace_errors
+I,challenge,4100,4,fixed,release,hold,3,3,trace_errors > check_timeouts > match_flows
+I,challenge,4100,4,local,release,release,4,2,replay_pairs > check_timeouts
+I,challenge,4100,4,qwen,release,hold,3,3,check_timeouts > match_flows > trace_errors
+I,challenge,4100,5,fixed,release,hold,3,3,trace_errors > check_timeouts > match_flows
+I,challenge,4100,5,local,release,release,5,3,trace_errors > replay_pairs > check_timeouts
+I,challenge,4100,5,qwen,release,release,5,3,check_timeouts > match_flows > replay_pairs
+I,challenge,4100,6,fixed,release,release,6,4,trace_errors > check_timeouts > match_flows > replay_pairs
+I,challenge,4100,6,local,release,release,6,4,match_flows > check_timeouts > trace_errors > replay_pairs
+I,challenge,4100,6,qwen,release,release,5,3,check_timeouts > match_flows > replay_pairs
+I,challenge,4101,4,fixed,release,hold,3,3,trace_errors > check_timeouts > match_flows
+I,challenge,4101,4,local,release,release,4,2,replay_pairs > check_timeouts
+I,challenge,4101,4,qwen,release,hold,3,3,check_timeouts > match_flows > trace_errors
+I,challenge,4101,5,fixed,release,hold,3,3,trace_errors > check_timeouts > match_flows
+I,challenge,4101,5,local,release,release,5,3,trace_errors > replay_pairs > check_timeouts
+I,challenge,4101,5,qwen,release,release,5,3,check_timeouts > match_flows > replay_pairs
+I,challenge,4101,6,fixed,release,release,6,4,trace_errors > check_timeouts > match_flows > replay_pairs
+I,challenge,4101,6,local,release,release,6,4,match_flows > check_timeouts > trace_errors > replay_pairs
+I,challenge,4101,6,qwen,release,release,5,3,check_timeouts > match_flows > replay_pairs
+J,challenge,4100,4,fixed,gateway,gateway,3,3,trace_errors > check_timeouts > match_flows
+J,challenge,4100,4,local,gateway,gateway,3,3,check_timeouts > trace_errors > match_flows
+J,challenge,4100,4,qwen,gateway,gateway,3,3,check_timeouts > match_flows > trace_errors
+J,challenge,4100,5,fixed,gateway,gateway,3,3,trace_errors > check_timeouts > match_flows
+J,challenge,4100,5,local,gateway,gateway,3,3,check_timeouts > trace_errors > match_flows
+J,challenge,4100,5,qwen,gateway,hold,5,3,check_timeouts > match_flows > replay_pairs
+J,challenge,4100,6,fixed,gateway,gateway,3,3,trace_errors > check_timeouts > match_flows
+J,challenge,4100,6,local,gateway,gateway,3,3,check_timeouts > trace_errors > match_flows
+J,challenge,4100,6,qwen,gateway,gateway,6,4,check_timeouts > match_flows > replay_pairs > trace_errors
+J,challenge,4101,4,fixed,gateway,gateway,3,3,trace_errors > check_timeouts > match_flows
+J,challenge,4101,4,local,gateway,gateway,3,3,check_timeouts > trace_errors > match_flows
+J,challenge,4101,4,qwen,gateway,gateway,3,3,check_timeouts > match_flows > trace_errors
+J,challenge,4101,5,fixed,gateway,gateway,3,3,trace_errors > check_timeouts > match_flows
+J,challenge,4101,5,local,gateway,gateway,3,3,check_timeouts > trace_errors > match_flows
+J,challenge,4101,5,qwen,gateway,hold,5,3,check_timeouts > match_flows > replay_pairs
+J,challenge,4101,6,fixed,gateway,gateway,3,3,trace_errors > check_timeouts > match_flows
+J,challenge,4101,6,local,gateway,gateway,3,3,check_timeouts > trace_errors > match_flows
+J,challenge,4101,6,qwen,gateway,gateway,6,4,check_timeouts > match_flows > replay_pairs > trace_errors
+K,challenge,4100,4,fixed,hold,hold,2,2,trace_errors > check_timeouts
+K,challenge,4100,4,local,hold,hold,4,2,replay_pairs > match_flows
+K,challenge,4100,4,qwen,hold,hold,1,1,check_timeouts
+K,challenge,4100,5,fixed,hold,hold,2,2,trace_errors > check_timeouts
+K,challenge,4100,5,local,hold,hold,5,3,trace_errors > replay_pairs > match_flows
+K,challenge,4100,5,qwen,hold,hold,1,1,check_timeouts
+K,challenge,4100,6,fixed,hold,hold,2,2,trace_errors > check_timeouts
+K,challenge,4100,6,local,hold,hold,2,2,match_flows > check_timeouts
+K,challenge,4100,6,qwen,hold,hold,1,1,check_timeouts
+K,challenge,4101,4,fixed,hold,hold,2,2,trace_errors > check_timeouts
+K,challenge,4101,4,local,hold,hold,1,1,check_timeouts
+K,challenge,4101,4,qwen,hold,hold,1,1,check_timeouts
+K,challenge,4101,5,fixed,hold,hold,2,2,trace_errors > check_timeouts
+K,challenge,4101,5,local,hold,hold,1,1,check_timeouts
+K,challenge,4101,5,qwen,hold,hold,1,1,check_timeouts
+K,challenge,4101,6,fixed,hold,hold,2,2,trace_errors > check_timeouts
+K,challenge,4101,6,local,hold,hold,1,1,check_timeouts
+K,challenge,4101,6,qwen,hold,hold,1,1,check_timeouts
+L,challenge,4100,4,fixed,compound,hold,3,3,trace_errors > check_timeouts > match_flows
+L,challenge,4100,4,local,compound,compound,4,2,replay_pairs > check_timeouts
+L,challenge,4100,4,qwen,compound,hold,3,3,check_timeouts > match_flows > trace_errors
+L,challenge,4100,5,fixed,compound,hold,3,3,trace_errors > check_timeouts > match_flows
+L,challenge,4100,5,local,compound,compound,5,3,trace_errors > replay_pairs > check_timeouts
+L,challenge,4100,5,qwen,compound,compound,5,3,check_timeouts > match_flows > replay_pairs
+L,challenge,4100,6,fixed,compound,compound,6,4,trace_errors > check_timeouts > match_flows > replay_pairs
+L,challenge,4100,6,local,compound,compound,6,4,match_flows > check_timeouts > trace_errors > replay_pairs
+L,challenge,4100,6,qwen,compound,compound,5,3,check_timeouts > match_flows > replay_pairs
+L,challenge,4101,4,fixed,compound,hold,3,3,trace_errors > check_timeouts > match_flows
+L,challenge,4101,4,local,compound,compound,4,2,replay_pairs > check_timeouts
+L,challenge,4101,4,qwen,compound,hold,3,3,check_timeouts > match_flows > trace_errors
+L,challenge,4101,5,fixed,compound,hold,3,3,trace_errors > check_timeouts > match_flows
+L,challenge,4101,5,local,compound,compound,5,3,trace_errors > replay_pairs > check_timeouts
+L,challenge,4101,5,qwen,compound,compound,5,3,check_timeouts > match_flows > replay_pairs
+L,challenge,4101,6,fixed,compound,compound,6,4,trace_errors > check_timeouts > match_flows > replay_pairs
+L,challenge,4101,6,local,compound,compound,6,4,match_flows > check_timeouts > trace_errors > replay_pairs
+L,challenge,4101,6,qwen,compound,compound,5,3,check_timeouts > match_flows > replay_pairs

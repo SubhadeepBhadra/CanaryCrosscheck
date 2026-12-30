@@ -22,10 +22,9 @@ MODEL = "Qwen/Qwen2.5-0.5B-Instruct"
 def qwen_planner():
     # Optional dependency set kept out of the web service.
     import torch
-    from huggingface_hub import HfApi
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
-    revision = os.getenv("QWEN_REVISION") or HfApi().model_info(MODEL).sha
+    revision = os.getenv("QWEN_REVISION") or "7ae557604adf67be50417f59c2c2f167def9a775"
     print(f"{MODEL} @ {revision}", flush=True)
     torch.set_num_threads(min(4, os.cpu_count() or 1))
     tok = AutoTokenizer.from_pretrained(MODEL, revision=revision)

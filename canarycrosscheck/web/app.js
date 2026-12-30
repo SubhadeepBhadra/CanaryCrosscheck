@@ -215,7 +215,7 @@ function memory(run) {
         .join(" / ");
       const sim = m.simulation;
       return `<button class="match" data-run="${esc(m.run_id)}">
-      <div class="section-head"><b>${esc(m.title)} ↗</b><small>${pp(m.gap)}</small></div>
+      <div class="section-head"><b>${esc(m.title)} →</b><small>${pp(m.gap)}</small></div>
       <div>${esc(clues)}</div><small>${new Date(m.created).toLocaleString()}${sim ? " · Simulated failures " + num(sim.before) + " → " + num(sim.after) : ""}</small></button>`;
     })
     .join("");
@@ -363,7 +363,7 @@ async function init() {
     $("help").querySelector("h3:last-of-type").hidden = true;
     $("help").querySelector("p:last-of-type").hidden = true;
     $("previewNote").textContent =
-      "Try I with 4 credits, then compare planners. Cases I–L were excluded from training.";
+      "Try case I with 4 credits, then compare planners. Cases I–L were excluded from training.";
     $("previewNote").hidden = false;
   } else {
     $("sample").add(new Option("Import CSV…", "CSV"));

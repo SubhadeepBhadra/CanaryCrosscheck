@@ -54,7 +54,7 @@ def receipt_for(state, window):
     if not accepted:
         return receipt
     receipt["ticket"] = {
-        "id": "CS-" + state["run_id"][:10].upper(),
+        "id": "CC-" + state["run_id"][:10].upper(),
         "subject": finding["action"],
         "scope": "local",
     }
