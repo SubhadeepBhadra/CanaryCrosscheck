@@ -9,8 +9,9 @@ from statistics import mean
 
 import httpx
 
+from canarycrosscheck.groq_selection import PROMPT, groq_plan
 from canarycrosscheck.lab import CHALLENGE, simulate
-from canarycrosscheck.planner import PROMPT, choose, groq_plan
+from canarycrosscheck.planner import choose
 from canarycrosscheck.probes import COST
 from canarycrosscheck.workflow import build_graph, initial
 from scripts.benchmark import TARGETS
@@ -103,6 +104,7 @@ def compare(seeds, budgets, policies, first_seed):
                         "observed": observed,
                         "spent": result["spent"],
                         "calls": len(steps),
+                        "planner_requests": sum(len(s.get("attempts", [])) for s in steps),
                         "path": " > ".join(s["tool"] for s in steps),
                     }
 
@@ -122,6 +124,7 @@ def report(rows):
                     ),
                     "credits": round(mean(r["spent"] for r in group), 3),
                     "calls": sum(r["calls"] for r in group),
+                    "planner_requests": sum(r["planner_requests"] for r in group),
                 }
             )
         )

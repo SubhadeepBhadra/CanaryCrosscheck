@@ -64,6 +64,14 @@ def main():
             ) from None
         for idx, step in enumerate(report["checks"], 1):
             print(f"{idx}. [{step['source']}] {step['tool']} -> {step['signal']}")
+            if step["attempts"]:
+                line = " -> ".join(f"{a['method']} ({a['outcome']})" for a in step["attempts"])
+                print("   " + line)
+        retry_label = "retry" if report["retries"] == 1 else "retries"
+        print(
+            f"Groq selected {report['groq_selections']}/{len(report['checks'])} checks "
+            f"using {report['planner_requests']} planner requests ({report['retries']} {retry_label})."
+        )
         if report["all_steps_groq"]:
             print("Verified live Groq selection for every step.")
         else:

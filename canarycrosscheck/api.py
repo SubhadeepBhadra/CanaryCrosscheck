@@ -59,7 +59,7 @@ def create_app(directory=None):
 
     app = FastAPI(
         title="CanaryCrosscheck",
-        version="3.0.0",
+        version="3.1.0",
         lifespan=lifespan,
         openapi_url=None if host else "/openapi.json",
     )

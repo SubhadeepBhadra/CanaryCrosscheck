@@ -54,7 +54,7 @@ def prepare(env):
 def main():
     if not (3, 12) <= sys.version_info[:2] <= (3, 14):
         raise SystemExit("This distribution supports Python 3.12 through 3.14.")
-    print(f"CanaryCrosscheck | Python {sys.version.split()[0]}", flush=True)
+    print(f"CanaryCrosscheck 3.1 | Python {sys.version.split()[0]}", flush=True)
     mode = sys.argv[1] if len(sys.argv) == 2 else "local"
     if mode == "upload":
         # The handoff uses only the Python standard library and never opens .env.

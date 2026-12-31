@@ -58,7 +58,7 @@ def test_tool_call_loop(monkeypatch):
         [call("trace_errors"), call("replay_pairs")],
     ],
 )
-def test_invalid_calls_switch_to_local_once(calls, monkeypatch):
+def test_invalid_calls_retry_once_then_switch_to_local(calls, monkeypatch):
     attempts = []
 
     def handler(request):
@@ -66,7 +66,7 @@ def test_invalid_calls_switch_to_local_once(calls, monkeypatch):
         return complete(calls)
 
     r = run_with(handler, monkeypatch)
-    assert len(attempts) == 1
+    assert len(attempts) == 2
     assert r["steps"][0]["fallback"] and r["finding"]["code"] == "release"
 
 

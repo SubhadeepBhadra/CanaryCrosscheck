@@ -10,7 +10,9 @@ The agent chooses **which observation to buy next**. A separate verifier decides
 | --- | --- |
 | canarycrosscheck/lab.py | Generate orders, run the two checkout handlers, validate CSV and compute raw rates. |
 | canarycrosscheck/probes.py | Bind four zero-argument LangChain tools to a window. Each returns a finite signal and measured values. |
-| canarycrosscheck/planner.py | Rank checks by expected information, use a fixed order or ask Groq for one validated call. |
+| canarycrosscheck/planner.py | Rank checks by expected information, use a fixed order or request a Groq decision. |
+| canarycrosscheck/groq_selection.py | Validate one model choice and ask for a correction on a malformed response. |
+| canarycrosscheck/attempts.py | Restrict diagnostic output to known attempt methods and result categories. |
 | canarycrosscheck/policy.py | Apply support, effect-size, consistency and cost constraints. |
 | canarycrosscheck/workflow.py | Compile the state graph and route between verification, planning, execution and human review. |
 | canarycrosscheck/service.py | Manage run IDs, SQLite checkpoints, review recovery and idempotent receipts. |
@@ -59,7 +61,15 @@ The training script generates a window for the eight original cases A–H at see
 
 A high information score means a check separates simulated families. It is neither a probability of a bug nor a guarantee of the shortest proof. The five-credit experiment tests this distinction.
 
-In provider mode the current allowlist becomes a set of function schemas. Only one known tool with an empty argument object is accepted. The server reconstructs the evidence summary on each request, ignores free-form model text, and records a local fallback on failure. Each tool may run only once. The graph allows at most four tool calls and has a separate recursion cap.
+## Recovery from malformed model choices
+
+1. The evidence policy supplies the eligible tools. The planner excludes completed checks and checks that exceed the remaining budget. It disables parallel calls and requests a single function call with an empty argument object.
+2. If Groq returns an invalid selection, the planner records a fixed error category. No tool executes and the credit balance stays unchanged. The second request carries the same observations and budget. No text from the rejected response is sent back.
+3. For the two GPT-OSS models, the second request uses [Groq strict structured output](https://console.groq.com/docs/structured-outputs) with one required field. Its allowed values are exactly the remaining tool names. The request omits function definitions because the two response modes are separate. Other configured models receive one corrected native request.
+4. The application validates the response again, then the graph runs a single eligible probe. The model cannot execute a tool, approve an action or increase the budget. When both attempts fail, the local planner finishes the investigation. Access errors, timeouts, refusals and quota errors skip retries.
+5. The graph executes at most four probes. An investigation uses at most eight planner requests plus the initial model check. The report records method and outcome for each attempt. Reports from earlier versions lack this information, so their request and retry counts are unknown.
+
+The regression suite simulates failures during the second decision of case I. The first probe checks the gateway. When the corrected choice is paired replay, the verifier identifies 633 losses in 6,000 synthetic orders. The two probes cost four credits. The extra selection request consumes no diagnostic credit. The simulation remains paused for a person to approve or reject.
 
 ## Incident memory
 

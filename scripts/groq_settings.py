@@ -7,7 +7,7 @@ from pathlib import Path
 import httpx
 from dotenv import dotenv_values
 
-from canarycrosscheck.planner import DEFAULT_MODEL
+from canarycrosscheck.groq_selection import DEFAULT_MODEL
 
 ENV_FILE = Path(__file__).resolve().parents[1] / ".env"
 MODELS_URL = "https://api.groq.com/openai/v1/models"

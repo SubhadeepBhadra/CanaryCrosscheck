@@ -184,6 +184,14 @@ function recovery(run) {
      ${info.escalation ? "<p><b>Engineer review needed.</b> " + esc(info.escalation) + "</p>" : ""}
      </section>`;
 }
+function attempts(step) {
+  if (!step.attempts?.length) return "";
+  return step.attempts.map((attempt, i) => {
+    const method = attempt.method === "schema_choice" ? "Constrained choice" : "Function call";
+    const result = esc(attempt.outcome).replaceAll("_", " ");
+    return `<p>${i ? "Retry" : "First request"} · ${method} · ${result}</p>`;
+  }).join("");
+}
 function trace(run) {
   const steps = run.steps
     .map((s, i) => {
@@ -195,12 +203,18 @@ function trace(run) {
         .join("");
       return `<details class="step"><summary><div class="step-top"><span class="number">0${i + 1}</span>${labels[s.tool]}<span class="spacer"></span><small>${s.cost} cr</small></div>
       <p>${esc(s.result.summary)}</p></summary>
-      <div class="detail"><div class="micro">${s.source} / ${s.tool}</div><p>${esc(s.reason)}</p>${s.constraint ? `<p>${esc(s.constraint)}</p>` : ""}${scores}
+      <div class="detail"><div class="micro">${s.source} / ${s.tool}</div><p>${esc(s.reason)}</p>${attempts(s)}${s.constraint ? `<p>${esc(s.constraint)}</p>` : ""}${scores}
       <p>Observation · <b>${esc(s.result.signal)}</b></p></div></details>`;
     })
     .join("");
+  const selected = run.steps.filter((step) => step.source === "groq").length;
+  const retries = run.steps.filter((step) => step.attempts?.length === 2).length;
+  const provider = run.mode === "groq" && run.steps.length
+    ? `<p class="caption">Groq selected ${selected} of ${run.steps.length} checks${retries ? " · " + retries + (retries === 1 ? " retry" : " retries") : ""}</p>`
+    : "";
   const fallback = run.steps.find((s) => s.fallback)?.fallback;
   return `<section class="panel trace"><div class="section-head"><h2>Agent trace</h2><small>${run.spent} / ${run.budget} credits used</small></div>
+      ${provider}
       ${fallback ? `<p class="caption">${esc(fallback)}</p>` : ""}
       ${steps || '<div class="caption">The sample-size check stopped this run before any tool calls.</div>'}</section>`;
 }

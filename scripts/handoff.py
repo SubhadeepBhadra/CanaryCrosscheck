@@ -8,6 +8,8 @@ import tempfile
 import zipfile
 from pathlib import Path, PurePosixPath
 
+from canarycrosscheck.attempts import ISSUES, clean_attempts
+
 MANIFEST = "release-files.json"
 REPORT = "RUN-REPORT.json"
 UPLOAD = "CanaryCrosscheck-Upload.zip"
@@ -23,17 +25,6 @@ ERRORS = {
     "network_error",
     "provider_error",
     "investigation_failed",
-}
-ISSUES = {
-    "timeout",
-    "bad_request",
-    "key_rejected",
-    "access_denied",
-    "model_unavailable",
-    "rate_limit",
-    "provider_error",
-    "network_error",
-    "invalid_tool_call",
 }
 SIGNALS = {
     "trace_errors": {"new", "quiet", "ambiguous"},
@@ -60,6 +51,7 @@ def summarize(run):
                     "signal": s["result"]["signal"],
                     "fallback": bool(s.get("fallback")),
                     "provider_issue": s.get("provider_issue"),
+                    "attempts": s.get("attempts", []),
                 }
                 for s in run["steps"]
             ],
@@ -77,6 +69,7 @@ def sanitize(report):
     if report["review"] not in ("pending", "complete") or not 1 <= len(report["checks"]) <= 4:
         raise ValueError
     rows = []
+    local_only = False
     for item in report["checks"]:
         tool, source, signal = item["tool"], item["source"], item["signal"]
         if source not in ("groq", "local") or signal not in SIGNALS[tool]:
@@ -84,17 +77,37 @@ def sanitize(report):
         issue = item.get("provider_issue")
         if issue is not None and issue not in ISSUES:
             raise ValueError
+        fallback = item.get("fallback", False)
+        if type(fallback) is not bool or fallback != (issue is not None):
+            raise ValueError
+        attempts = clean_attempts(item.get("attempts", []), source, issue)
+        if source == "groq" and (local_only or fallback):
+            raise ValueError
+        if source == "local":
+            if local_only and (fallback or attempts):
+                raise ValueError
+            local_only = True
+        if any(row["tool"] == tool for row in rows):
+            raise ValueError
         rows.append(
             {
                 "tool": tool,
                 "source": source,
                 "signal": signal,
-                "fallback": bool(item.get("fallback")),
+                "fallback": fallback,
+                "attempts": attempts,
                 "provider_issue": issue,
             }
         )
+    # Older uploads do not contain attempt traces. Their counts are unknown.
+    complete_trace = all(
+        r["attempts"] or (r["source"] == "local" and not r["fallback"]) for r in rows
+    )
     return {
         "status": state,
+        "groq_selections": sum(r["source"] == "groq" for r in rows),
+        "planner_requests": sum(len(r["attempts"]) for r in rows) if complete_trace else None,
+        "retries": sum(len(r["attempts"]) == 2 for r in rows) if complete_trace else None,
         "synthetic_case": "I",
         "seed": 42,
         "budget": 6,

@@ -6,6 +6,12 @@ A checkout release starts rejecting valid promotions. The dashboard counts them 
 
 CanaryCrosscheck uses LangGraph to choose a diagnostic tool, observe its result and decide whether to keep investigating. Four read-only LangChain tools compare traffic, inspect errors, localize gateway outages and replay identical orders. A separate verifier checks the evidence and a person reviews any proposed action. The app only simulates traffic changes.
 
+## Groq planning in 3.1
+
+The planner validates one read-only choice at a time. An invalid response gets one correction request before local fallback. The dashboard, terminal and upload report identify which selection succeeded, how many requests it used and which response was rejected. The original report format did not distinguish these errors.
+
+If you already have a private `.env`, copy it into the freshly extracted folder next to **Run-Groq.bat**. Keep your original folder for its local history.
+
 ## Windows quick start
 
 [Start here for the full setup](START-HERE.md). Extract the ZIP and create a file named `.env` beside `Run-Groq.bat`. Add `GROQ_API_KEY=` followed by your Groq key. Leave the bundled `.env.example` blank. The launcher reads the file and never modifies it.
@@ -18,7 +24,7 @@ The downloaded distribution includes the server, dashboard, test suite, referenc
 
 ## Try early rollout recovery
 
-This download contains v3. Run it locally or download [the offline HTML recording](docs/index.html) and open it in a browser. The hosted demo still runs the earlier version.
+This download contains v3.1. Run it locally or download [the offline HTML recording](docs/index.html) and open it in a browser. The hosted demo still runs the earlier version.
 
 1. Choose **G · Early rollout**, seed **42**, **4 credits**, and **Learned · bandit**. Leave **Follow the early rollout** on.
 2. Open **Evidence collection**. The same LangGraph investigation follows a deterministic stream from 180 to 540 to 1,800 orders. Earlier observations stay in its history.
@@ -130,7 +136,7 @@ Use `py -3.14 -I start.py groq` in PowerShell or `python3.14 -I start.py groq` i
 
 The local file is read only when explicitly running a Groq entry point. The raw Uvicorn factory uses process variables and does not load the file. Public demo mode rejects Groq investigations. From an activated virtual environment, `python -m scripts.live_check` runs two additional synthetic windows with your Groq key. Optional command-line benchmarks prioritize an existing process key and use the local file otherwise.
 
-This mode sends aggregate failure rates, costs, tool descriptions and previous numerical summaries to Groq. Provider charges may apply. A timeout or invalid tool call switches the remaining steps to local planning and marks the trace. A successful finding alone does not prove that a provider answered. Check the source of every step. The provider unit tests use mocked HTTP responses. Run `python -m scripts.compare --llm groq --budgets 4` for an optional strict live test with your own credentials. This sends multiple requests and exits on provider failure. The included Qwen results used local CPU inference.
+This mode sends aggregate failure rates, costs, tool descriptions and previous numerical summaries to Groq. Provider charges may apply. A malformed tool choice gets one retry. A second failure, a timeout, an access issue or a quota error switches the remaining steps to local planning. Each retry uses a separate provider request. A successful finding alone does not prove that a provider answered. Check the source of every step. The provider unit tests use mocked HTTP responses. Run `python -m scripts.compare --llm groq --budgets 4` for an optional strict live test with your own credentials. This sends multiple requests and exits on provider failure. The included Qwen results used local CPU inference.
 
 ## Import and inspect events
 
