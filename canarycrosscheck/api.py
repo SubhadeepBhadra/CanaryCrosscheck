@@ -15,7 +15,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from .demo import DemoPool
 from .lab import CASES, as_csv
-from .service import Conflict, Service
+from .service import Conflict, GroqLimitExceeded, Service
 from .telemetry import Telemetry
 
 WEB = Path(__file__).with_name("web")
@@ -116,7 +116,7 @@ def create_app(directory=None):
     def settings():
         return {
             "samples": {k: v.name for k, v in CASES.items()},
-            "groq": not host and bool(os.environ.get("GROQ_API_KEY")),
+            "groq": bool(os.environ.get("GROQ_API_KEY")),
             "demo": bool(host),
         }
 
@@ -126,17 +126,19 @@ def create_app(directory=None):
 
     @app.post("/api/runs", status_code=201)
     def start(body: Run, service: Service = Depends(provide)):
-        if host and (body.mode == "groq" or body.csv_text is not None):
+        if host and body.csv_text is not None:
             raise HTTPException(
                 403,
-                "The public demo supports only built-in scenarios with offline planning.",
+                "The public demo supports only built-in scenarios.",
             )
         if body.sample not in CASES and body.csv_text is None:
             raise HTTPException(422, "Unknown sample.")
         if body.mode == "groq" and not os.environ.get("GROQ_API_KEY"):
             raise HTTPException(422, "Set GROQ_API_KEY before starting the server.")
         try:
-            return service.start(**body.model_dump())
+            return service.start(**body.model_dump(), public_demo=bool(host))
+        except GroqLimitExceeded as exc:
+            raise HTTPException(429, str(exc)) from exc
         except (ValueError, csv.Error) as exc:
             raise HTTPException(422, str(exc)) from exc
 

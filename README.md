@@ -61,7 +61,7 @@ A separate [CPU model run](docs/qwen.csv) compared Qwen2.5-0.5B-Instruct, adapti
 
 ## Public demo on Render
 
-The hosted v2 sandbox runs the adaptive and fixed planners. The learned planner and recovery controls are available locally in this download. Each browser gets separate temporary SQLite storage. It rejects CSV imports and hosted model requests. Prometheus and trace export are limited to the local lab. No credentials are required.
+The hosted public demo runs the adaptive, fixed and Groq planners. The learned planner and recovery controls are available locally in this download. Each browser gets separate temporary SQLite storage. It rejects CSV imports. Public Groq is limited to one investigation per browser session. Prometheus and trace export are limited to the local lab. No credentials are required from the browser.
 
 The service retains up to 48 browser sessions and 30 investigations per session. It clears idle sessions after one hour on the next request. Restarting the service or evicting a session clears its history. Export a run you want to keep. The free instance may need time to wake up.
 
@@ -134,7 +134,7 @@ The adaptive planner estimates information gain per credit from an empirical fre
 
 Use `py -3.14 -I start.py groq` in PowerShell or `python3.14 -I start.py groq` in a compatible terminal. This starts the same live demo as the Windows launcher. The optional `GROQ_MODEL` setting overrides the default `openai/gpt-oss-120b` served by Groq. You do not need any other provider key. For available options see [Groq tool use](https://console.groq.com/docs/tool-use/overview) and [model changes](https://console.groq.com/docs/deprecations).
 
-The local file is read only when explicitly running a Groq entry point. The raw Uvicorn factory uses process variables and does not load the file. Public demo mode rejects Groq investigations. From an activated virtual environment, `python -m scripts.live_check` runs two additional synthetic windows with your Groq key. Optional command-line benchmarks prioritize an existing process key and use the local file otherwise.
+The local file is read only when explicitly running a Groq entry point. The raw Uvicorn factory uses process variables and does not load the file. Public demo mode allows Groq investigations with a server-side key and limits each browser session to one Groq investigation. From an activated virtual environment, `python -m scripts.live_check` runs two additional synthetic windows with your Groq key. Optional command-line benchmarks prioritize an existing process key and use the local file otherwise.
 
 This mode sends aggregate failure rates, costs, tool descriptions and previous numerical summaries to Groq. Provider charges may apply. A malformed tool choice gets one retry. A second failure, a timeout, an access issue or a quota error switches the remaining steps to local planning. Each retry uses a separate provider request. A successful finding alone does not prove that a provider answered. Check the source of every step. The provider unit tests use mocked HTTP responses. Run `python -m scripts.compare --llm groq --budgets 4` for an optional strict live test with your own credentials. This sends multiple requests and exits on provider failure. The included Qwen results used local CPU inference.
 

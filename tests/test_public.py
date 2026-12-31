@@ -3,7 +3,7 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from canarycrosscheck import demo
+from canarycrosscheck import demo, planner
 from canarycrosscheck.api import create_app
 
 HOST = "test-canary.onrender.com"
@@ -41,12 +41,11 @@ def test_public_policy(public):
         assert client.get("/healthz").json() == {"status": "ok"}
         assert client.get("/healthz", headers={"host": "other.example"}).status_code == 400
         config = client.get("/api/config").json()
-        assert config["demo"] and not config["groq"]
+        assert config["demo"] and config["groq"]
         assert client.get("/docs").status_code == 404
         assert client.post("/api/runs", json={}).status_code == 401
         client.get("/api/runs")
-        for forbidden in [{"mode": "groq"}, {"csv_text": "untrusted"}]:
-            assert client.post("/api/runs", json=forbidden).status_code == 403
+        assert client.post("/api/runs", json={"csv_text": "untrusted"}).status_code == 403
         assert client.post("/api/runs", json={"csv_text": "x" * 4096}).status_code == 413
         assert (
             client.post(
@@ -65,6 +64,21 @@ def test_public_limits_and_expiry(public, monkeypatch):
         assert client.post("/api/runs", json={"sample": "G"}).status_code == 429
         monkeypatch.setattr(demo, "LIFETIME", 0)
         assert client.get("/api/runs").json() == []
+
+
+def test_public_groq_limit(public, monkeypatch):
+    def choose(state, available, client):
+        return {
+            "source": "groq",
+            "tool": next(iter(available)),
+            "attempts": [{"method": "tool_call", "outcome": "accepted"}],
+        }
+
+    monkeypatch.setattr(planner, "groq_plan", choose)
+    with TestClient(public, base_url=ORIGIN) as client:
+        client.get("/api/runs")
+        assert client.post("/api/runs", json={"sample": "I", "mode": "groq"}).status_code == 201
+        assert client.post("/api/runs", json={"sample": "I", "mode": "groq"}).status_code == 429
 
 
 def test_render_requires_host(monkeypatch):

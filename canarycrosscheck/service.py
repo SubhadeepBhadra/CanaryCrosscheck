@@ -24,6 +24,10 @@ class Conflict(Exception):
     pass
 
 
+class GroqLimitExceeded(Exception):
+    pass
+
+
 def now():
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
@@ -80,6 +84,7 @@ def receipt_for(state, window):
 class Service:
     def __init__(self, directory, telemetry=None):
         self.telemetry = telemetry
+        self.groq_runs = 0
         self.directory = Path(directory)
         self.directory.mkdir(parents=True, exist_ok=True)
         self.db = self.directory / "runs.sqlite"
@@ -145,7 +150,21 @@ class Service:
             )
         return result
 
-    def start(self, sample, seed, budget, mode, csv_text=None, recover=False, confirm=False):
+    def start(
+        self,
+        sample,
+        seed,
+        budget,
+        mode,
+        csv_text=None,
+        recover=False,
+        confirm=False,
+        public_demo=False,
+    ):
+        if public_demo and mode == "groq" and self.groq_runs >= 1:
+            raise GroqLimitExceeded(
+                "This browser session has used its one public Groq investigation."
+            )
         if recover and (mode == "groq" or (csv_text is None and sample != "G")):
             raise ValueError("Recovery supports early rollout or local CSV with offline planners.")
         if csv_text is not None:
@@ -174,6 +193,8 @@ class Service:
         # The demo has a recorded stream ready. A live collector waits for the next scrape.
         while result["status"] == "waiting" and sample == "G":
             result = self.advance(run_id, result["recovery"]["revision"])
+        if public_demo and mode == "groq":
+            self.groq_runs += 1
         return result
 
     def execute(self, graph, payload, meta, prior):
