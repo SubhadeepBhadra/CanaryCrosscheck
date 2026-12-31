@@ -19,6 +19,12 @@ The agent chooses **which observation to buy next**. A separate verifier decides
 | canarycrosscheck/telemetry.py | Collect aggregate Prometheus counters and OpenTelemetry spans. |
 | canarycrosscheck/checkout.py | Run one version of the HTTP checkout fixture inside the cluster. |
 
+## Additional paths in v3
+
+[Recovery](../canarycrosscheck/recovery.py) routes a recoverable hold to a dedicated LangGraph interrupt. On resume, tools bind to the enlarged window. Expired claims, missing traffic and spent budgets cannot authorize a rollback. A separate interrupt retains the human review boundary. [The lab guide](lab.md) covers the collector contract.
+
+[The offline bandit](../canarycrosscheck/bandit.py) chooses a probe using a frozen table. Confirmation is an independent verifier option. The [evaluation](experiments.md) explains the reward, held-out data and the credit trade-off.
+
 ## Why matching matters
 
 A failure means any outcome other than `ok`. In case A, guest checkouts decline more frequently even when both builds run identical code. The canary receives about 78% guest traffic and stable receives about 24%. A raw comparison attributes much of this mix difference to the build.

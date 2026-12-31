@@ -95,8 +95,9 @@ class Window:
         return Counter((stable(o), self.handler(o)) for o in self.orders)
 
 
-def simulate(case: str, seed: int) -> Window:
+def simulate(case: str, seed: int, *, size: int | None = None) -> Window:
     exp = CASES[case]
+    size = exp.size if size is None else size
     rng = random.Random(seed)
     events, orders = [], []
     # Vary the mix and failure rates even for two runs of the same incident family.
@@ -105,12 +106,12 @@ def simulate(case: str, seed: int) -> Window:
     guest_decline = rng.uniform(0.125, 0.175)
     exposure = rng.uniform(0.26, 0.44)
     spike_minute = rng.randrange(20) if exp.spike else None
-    for i in range(exp.size):
+    for i in range(size):
         is_new = rng.random() < exposure
         guest = rng.random() < (exp.guest_canary if is_new else exp.guest_stable)
         promo = "IN-7" if rng.random() < promo_rate else "17"
         decline = rng.random() < (guest_decline if guest else 0.008)
-        minute = i * 20 // exp.size
+        minute = i * 20 // size
         spike = minute == spike_minute and (exp.spike == "both" or is_new)
         timeout = rng.random() < (0.55 if spike else timeout_rate)
         reply = "timeout" if timeout else ("declined" if decline else "ok")

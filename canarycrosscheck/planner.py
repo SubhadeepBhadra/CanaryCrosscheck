@@ -9,9 +9,11 @@ from pathlib import Path
 import httpx
 from langchain_core.utils.function_calling import convert_to_openai_tool
 
+from . import bandit
 from .probes import COST
 
 TABLE = json.loads(Path(__file__).with_name("frequencies.json").read_text(encoding="utf-8"))
+DEFAULT_MODEL = "openai/gpt-oss-120b"
 GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
 PROMPT = """Investigate a checkout rollout. Choose ONE of the supplied read-only tools.
 You will receive a new observation after each call. Spend as little as possible.
@@ -71,7 +73,7 @@ def groq_plan(state, available, client):
         GROQ_URL,
         headers={"Authorization": f"Bearer {os.environ['GROQ_API_KEY']}"},
         json={
-            "model": os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile"),
+            "model": os.getenv("GROQ_MODEL", DEFAULT_MODEL),
             "temperature": 0,
             "tool_choice": "required",
             "messages": [
@@ -97,14 +99,33 @@ def groq_plan(state, available, client):
     }
 
 
+def failure_code(exc):
+    """Record a fixed category without storing response bodies or request headers."""
+    if isinstance(exc, httpx.TimeoutException):
+        return "timeout"
+    if isinstance(exc, httpx.HTTPStatusError):
+        return {
+            400: "bad_request",
+            401: "key_rejected",
+            403: "access_denied",
+            404: "model_unavailable",
+            429: "rate_limit",
+        }.get(exc.response.status_code, "provider_error")
+    if isinstance(exc, httpx.HTTPError):
+        return "network_error"
+    return "invalid_tool_call"
+
+
 def select(state, available, client):
     if state["mode"] == "groq" and not any(s.get("fallback") for s in state["steps"]):
         try:
             return groq_plan(state, available, client)
-        except (httpx.HTTPError, KeyError, IndexError, TypeError, ValueError):
+        except (httpx.HTTPError, KeyError, IndexError, TypeError, ValueError) as exc:
+            reason = failure_code(exc)
             return {
                 **information_plan(state, available),
-                "fallback": "Groq unavailable or invalid tool call. Local planning for the rest of this run.",
+                "provider_issue": reason,
+                "fallback": f"Groq ({reason}). Local planning for the rest of this run.",
             }
     return information_plan(state, available)
 
@@ -122,9 +143,11 @@ def fixed(state, available):
 
 def choose(state, available, client=httpx):
     """Preserve both evidence paths when a premature choice would rule one out."""
+    if state["mode"] == "bandit":
+        return bandit.select(state, available)
     if state["mode"] == "fixed":
         return fixed(state, available)
-    if state["mode"] == "local":
+    if state["mode"] in ("local", "rules"):
         # At the last affordable point, preserve the only direct test of harm.
         # A decline can hide a defect even after an error check comes back quiet.
         seen = {step["tool"]: step["result"]["signal"] for step in state["steps"]}
@@ -146,7 +169,7 @@ def choose(state, available, client=httpx):
         ):
             return {
                 "tool": "replay_pairs",
-                "source": "local",
+                "source": state["mode"],
                 "reason": "The gap looks adverse given the traffic shift. Another read would rule out paired replay and a gateway check.",
             }
     common = {"check_timeouts", "trace_errors"} & available.keys()
@@ -158,7 +181,10 @@ def choose(state, available, client=httpx):
     )
     if reserve:
         available = {k: v for k, v in available.items() if k in common}
-    plan = select(state, available, client)
+    if state["mode"] == "rules":
+        plan = {**fixed(state, available), "source": "rules"}
+    else:
+        plan = select(state, available, client)
     if reserve:
         plan["constraint"] = (
             "Prioritize common checks. The budget cannot cover both matching and replay."

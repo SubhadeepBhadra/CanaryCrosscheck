@@ -77,3 +77,12 @@ def test_timeout_is_visible(monkeypatch):
     r = run_with(handler, monkeypatch)
     assert r["steps"][0]["source"] == "local"
     assert "fallback" in r["steps"][0]
+
+
+def test_rate_limit_is_safe_to_export(monkeypatch):
+    def handler(request):
+        return httpx.Response(429, text="private provider response", request=request)
+
+    r = run_with(handler, monkeypatch)
+    assert r["steps"][0]["provider_issue"] == "rate_limit"
+    assert "private provider response" not in str(r)

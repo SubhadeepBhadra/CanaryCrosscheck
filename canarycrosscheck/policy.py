@@ -68,6 +68,15 @@ def assess(state, tools):
                 "The matched gap is outside the equivalence rule and internal errors do not explain it. Collect more traces."
             ), []
         if match == "aligned" and gateway:
+            if state.get("confirm") and replay is None:
+                # Equal aggregate rates can hide offsetting losses and gains.
+                if "replay_pairs" not in tools:
+                    return abstain("Paired confirmation needs captured orders."), []
+                if state["budget"] - state["spent"] < COST["replay_pairs"]:
+                    return abstain(
+                        "Insufficient credits for paired confirmation. Try six credits."
+                    ), []
+                return None, ["replay_pairs"]
             gap = seen["match_flows"]["gap"]
             if gateway == "shared":
                 return verdict(

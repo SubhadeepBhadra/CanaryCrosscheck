@@ -1,14 +1,13 @@
 """Explicit, optional provider smoke test. Uses only synthetic windows."""
 
-import os
 from tempfile import TemporaryDirectory
 
 from canarycrosscheck.service import Service
+from scripts.groq_settings import load_for_cli
 
 
 def main():
-    if not os.environ.get("GROQ_API_KEY"):
-        raise SystemExit("Set GROQ_API_KEY for this optional check.")
+    load_for_cli()
     with TemporaryDirectory() as tmp:
         service = Service(tmp)
         for sample in ("A", "C"):

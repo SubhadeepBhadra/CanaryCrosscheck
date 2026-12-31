@@ -1,10 +1,37 @@
 # CanaryCrosscheck
 
-[Live investigation](https://canaryscope.onrender.com/) · [Evaluation data](docs/evaluation.md) · [Architecture](docs/design.md) · [Kubernetes lab](docs/lab.md)
+[Recorded v3 demo](docs/index.html) · [New evaluation](docs/experiments.md) · [Hosted v2](https://canaryscope.onrender.com/) · [Architecture](docs/design.md) · [Kubernetes lab](docs/lab.md)
 
 A checkout release starts rejecting valid promotions. The dashboard counts them as ordinary declines. There are no exceptions to trace. With only enough time for two checks, which evidence should an investigator collect?
 
 CanaryCrosscheck uses LangGraph to choose a diagnostic tool, observe its result and decide whether to keep investigating. Four read-only LangChain tools compare traffic, inspect errors, localize gateway outages and replay identical orders. A separate verifier checks the evidence and a person reviews any proposed action. The app only simulates traffic changes.
+
+## Windows quick start
+
+[Start here for the full setup](START-HERE.md). Extract the ZIP and create a file named `.env` beside `Run-Groq.bat`. Add `GROQ_API_KEY=` followed by your Groq key. Leave the bundled `.env.example` blank. The launcher reads the file and never modifies it.
+
+- **Run-Groq.bat** checks your model access, sends synthetic summaries to Groq, investigates case I, saves a limited startup report and opens the local dashboard. Provider usage counts toward your quota.
+- **Make-Upload.bat** makes a shareable project ZIP without contacting any provider. Share only `CanaryCrosscheck-Upload.zip`. Your configured working folder contains secrets.
+- **run.bat** starts the local planners without loading your key.
+
+The downloaded distribution includes the server, dashboard, test suite, reference experiments and deployment files. It runs independently of the older standalone launcher. The optional Kubernetes lab has its own requirements.
+
+## Try early rollout recovery
+
+This download contains v3. Run it locally or download [the offline HTML recording](docs/index.html) and open it in a browser. The hosted demo still runs the earlier version.
+
+1. Choose **G · Early rollout**, seed **42**, **4 credits**, and **Learned · bandit**. Leave **Follow the early rollout** on.
+2. Open **Evidence collection**. The same LangGraph investigation follows a deterministic stream from 180 to 540 to 1,800 orders. Earlier observations stay in its history.
+3. Open **Agent trace**. Replay finds 173 orders that would fail only on the new build. The next check rules out a shared timeout. **Compare planners** shows why the fixed priority runs out of affordable checks.
+4. Approve the simulation. Only a subset of those 173 orders went to the canary. Moving that subset back to stable reduces simulated failures from 167 to 126.
+
+![Early rollout investigation with three planners, evidence collection and learned scores](docs/recovery.png)
+
+## What changed in v3?
+
+The learned planner scores eligible checks using past outcomes from offline training. The verifier still controls the finding. In a separate validation set, **Require paired confirmation** caught 25 cases where gains and losses on different orders hid a defect. For the learned planner it raised exact matches from 170 to 196 of 200 at six credits. At four credits, more holds lowered exact matches from 165 to 119. The other planners tied at six credits. [Read the failure analysis, model limits and raw results](docs/experiments.md).
+
+The [Kubernetes lab](docs/lab.md) now verifies a single candidate restart, delayed replies, real HTTP replay and the same investigation resuming after a second Prometheus scrape. All failure experiments use disposable fixtures.
 
 ## Try the silent failure
 
@@ -14,7 +41,7 @@ CanaryCrosscheck uses LangGraph to choose a diagnostic tool, observe its result 
 
 ![Comparison of two planners, replay evidence and an earlier approval](docs/dashboard.png)
 
-## What changed with a tighter budget?
+## Earlier benchmark on the original simulator
 
 Expected diagnoses on the same 300 synthetic windows per row, with 25 seeds for each of 12 cases. Four cases were excluded from the training table. The strongest fixed result is selected retrospectively from all 24 priorities.
 
@@ -28,7 +55,7 @@ A separate [CPU model run](docs/qwen.csv) compared Qwen2.5-0.5B-Instruct, adapti
 
 ## Public demo on Render
 
-The hosted sandbox runs the adaptive and fixed planners. Each browser gets separate temporary SQLite storage. It rejects CSV imports and hosted model requests. Prometheus and trace export are limited to the local lab. No credentials are required.
+The hosted v2 sandbox runs the adaptive and fixed planners. The learned planner and recovery controls are available locally in this download. Each browser gets separate temporary SQLite storage. It rejects CSV imports and hosted model requests. Prometheus and trace export are limited to the local lab. No credentials are required.
 
 The service retains up to 48 browser sessions and 30 investigations per session. It clears idle sessions after one hour on the next request. Restarting the service or evicting a session clears its history. Export a run you want to keep. The free instance may need time to wake up.
 
@@ -36,10 +63,10 @@ Render supplies the HTTPS hostname automatically. On another HTTPS host set `CAN
 
 ## Run locally
 
-Use Python 3.12. On Windows, extract the project and double-click **run.bat**. The launcher creates a virtual environment, installs dependencies and starts the server. You can also run these commands in PowerShell from the project directory.
+Use Python 3.12 through 3.14. On Windows, extract the project and double-click **run.bat**. The launcher creates a virtual environment, installs dependencies and starts the server. You can also run these commands in PowerShell from the project directory.
 
 ```powershell
-py -3.12 -m venv .venv
+py -3.14 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe -m uvicorn canarycrosscheck.api:create_app --factory
 ```
@@ -47,7 +74,7 @@ py -3.12 -m venv .venv
 On macOS or Linux, use a terminal.
 
 ```sh
-python3.12 -m venv .venv
+python3.14 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 python -m uvicorn canarycrosscheck.api:create_app --factory
@@ -67,7 +94,7 @@ Use seed **42** and six credits. Expand any step in **Agent trace** for its obse
 | D · Shared gateway fault | Timeouts affect both builds. A release reversal alone cannot repair the gateway. |
 | E · Two simultaneous faults | Approve the simulation. Even after the code change is removed, 1,026 checkouts fail. |
 | F · Clean release | The run finishes without an approval request. |
-| G · Early rollout | The sample-size check stops the graph without spending a credit. |
+| G · Early rollout | Turn off follow-up to stop at the sample check, or follow the seeded rollout to resume twice. |
 | H · No overlapping traffic | There are no saved orders on one side and no guest orders on the other. The agent refuses to extrapolate. |
 | I · Silent promotion declines | A valid order becomes a decline. At four credits, compare adaptive replay with fixed ordering. |
 | J · One-minute outage | Inspect the spike minute in the gateway probe. |
@@ -81,7 +108,9 @@ Use seed **42** and six credits. Expand any step in **Agent trace** for its obse
 ```mermaid
 flowchart TD
     A["Synthetic window or CSV"] --> V{"Verify evidence"}
-    V -->|"More evidence needed"| P["Select one eligible tool"]
+    V -->|"More traffic can help"| W["Pause for the next batch"]
+    W -->|"Refresh evidence within budget"| V
+    V -->|"Another check needed"| P["Select one eligible tool"]
     P --> T["Run a LangChain tool"]
     T -->|"Record result and cost"| V
     V -->|"Finding ready"| M["Retrieve reviewed incidents"]
@@ -91,21 +120,15 @@ flowchart TD
     H -->|"Human rejection"| R["Record rejection only"]
 ```
 
-The local planner estimates information gain per credit from an empirical frequency table. It changes its next query based on the observed results. The optional Groq planner selects from the same read-only tools. A separate policy verifies the evidence. The planner never receives a case name or an expected answer.
+The adaptive planner estimates information gain per credit from an empirical frequency table. It changes its next query based on the observed results. The optional Groq planner selects from the same read-only tools. A separate policy verifies the evidence. The planner never receives a case name or an expected answer.
 
 [Architecture and formulas](docs/design.md) · [Experiments and failure analysis](docs/evaluation.md) · [Sample CSV](examples/traffic.csv)
 
 ## Optional live tool calling
 
-Set **GROQ_API_KEY** in the server environment before starting the app. Select **Groq · tool calling** in the planner menu. The default model is `llama-3.3-70b-versatile`. Set `GROQ_MODEL` to override it with a tool-capable Groq model. Keep credentials out of files and version control.
+Use `py -3.14 -I start.py groq` in PowerShell or `python3.14 -I start.py groq` in a compatible terminal. This starts the same live demo as the Windows launcher. The optional `GROQ_MODEL` setting overrides the default `openai/gpt-oss-120b` served by Groq. You do not need any other provider key. For available options see [Groq tool use](https://console.groq.com/docs/tool-use/overview) and [model changes](https://console.groq.com/docs/deprecations).
 
-In PowerShell 7, the following commands read a key without printing it and exercise the provider on synthetic cases. Activate the virtual environment first or use the full Python path above.
-
-```powershell
-$env:GROQ_API_KEY = Read-Host "Groq API key" -MaskInput
-.\.venv\Scripts\python.exe -m scripts.live_check
-.\.venv\Scripts\python.exe -m uvicorn canarycrosscheck.api:create_app --factory
-```
+The local file is read only when explicitly running a Groq entry point. The raw Uvicorn factory uses process variables and does not load the file. Public demo mode rejects Groq investigations. From an activated virtual environment, `python -m scripts.live_check` runs two additional synthetic windows with your Groq key. Optional command-line benchmarks prioritize an existing process key and use the local file otherwise.
 
 This mode sends aggregate failure rates, costs, tool descriptions and previous numerical summaries to Groq. Provider charges may apply. A timeout or invalid tool call switches the remaining steps to local planning and marks the trace. A successful finding alone does not prove that a provider answered. Check the source of every step. The provider unit tests use mocked HTTP responses. Run `python -m scripts.compare --llm groq --budgets 4` for an optional strict live test with your own credentials. This sends multiple requests and exits on provider failure. The included Qwen results used local CPU inference.
 
@@ -137,11 +160,12 @@ python -m pip install -r requirements-dev.txt
 python -m pytest -q
 python -m ruff check canarycrosscheck scripts tests
 python -m scripts.train
+python -m scripts.train_bandit
 python -m scripts.benchmark
 python -m scripts.playback
 ```
 
-Training regenerates the local frequency table. Restart the server after retraining. Playback creates a single HTML file in `docs/` using twelve new runs and recorded local approvals. It uses temporary storage. It does not read the app's history.
+Training regenerates the local frequency table and offline bandit model. Restart the server after retraining. Playback creates a single HTML file in `docs/` using twelve new runs and recorded local approvals. It uses temporary storage. It does not read the app's history.
 
 A Dockerfile is included for a local container.
 

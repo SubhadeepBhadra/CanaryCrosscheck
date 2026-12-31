@@ -2,6 +2,7 @@
 
 import os
 import time
+from pathlib import Path
 from typing import Literal
 
 from fastapi import FastAPI, Response
@@ -24,8 +25,20 @@ class Attempt(BaseModel):
     gateway: Literal["ok", "declined", "timeout"]
 
 
+def restart_once(marker):
+    try:
+        marker.touch(exist_ok=False)
+    except FileExistsError:
+        return
+    # Only the disposable test pod mounts this marker across container restarts.
+    raise SystemExit(30)
+
+
 def create_app():
     build = os.environ["CHECKOUT_BUILD"]
+    if build == "canary" and os.environ.get("LAB_RESTART_ONCE") == "1":
+        restart_once(Path("/lab-state/first-start"))
+    slow_gateway = os.environ.get("LAB_DELAY_TIMEOUT") == "1"
     handler = {"stable": stable, "canary": candidate}[build]
     app = FastAPI(openapi_url=None)
     registry = CollectorRegistry()
@@ -45,6 +58,8 @@ def create_app():
 
     @app.post("/attempt")
     def attempt(body: Attempt):
+        if slow_gateway and body.gateway == "timeout":
+            time.sleep(0.04)
         outcome = handler(Order(**body.model_dump()))
         attempts.labels(build, body.flow, outcome).inc()
         return {"result": outcome}

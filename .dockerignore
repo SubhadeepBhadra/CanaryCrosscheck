@@ -3,3 +3,6 @@
 !canarycrosscheck/**
 !requirements.txt
 **/__pycache__
+**/.env*
+**/*.zip
+**/RUN-REPORT.json

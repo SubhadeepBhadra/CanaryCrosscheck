@@ -139,8 +139,9 @@ def main():
         parser.error("Use positive seed counts and distinct budgets")
     policies = {"fixed": choose, "local": choose}
     if args.llm == "groq":
-        if not os.getenv("GROQ_API_KEY"):
-            parser.error("Set GROQ_API_KEY to run the live Groq benchmark")
+        from scripts.groq_settings import load_for_cli
+
+        load_for_cli()
         policies["groq"] = lambda state, available: groq_plan(state, available, httpx)
     elif args.llm == "qwen":
         policies["qwen"] = qwen_planner()
